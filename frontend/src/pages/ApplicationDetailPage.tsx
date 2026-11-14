@@ -8,16 +8,15 @@ const statusConfig: Record<string, { label: string; color: string; bg: string; b
   submitted:           { label: 'Submitted',          color: 'text-blue-300',    bg: 'bg-blue-500/20',    border: 'border-blue-500/30' },
   under_review:        { label: 'Under Review',       color: 'text-yellow-300',  bg: 'bg-yellow-500/20',  border: 'border-yellow-500/30' },
   correction_required: { label: 'Correction Needed',  color: 'text-orange-300',  bg: 'bg-orange-500/20',  border: 'border-orange-500/30' },
-  approved:            { label: 'Approved ✓',         color: 'text-emerald-300', bg: 'bg-emerald-500/20', border: 'border-emerald-500/30' },
+  approved:            { label: 'Approved',           color: 'text-emerald-300', bg: 'bg-emerald-500/20', border: 'border-emerald-500/30' },
   rejected:            { label: 'Rejected',           color: 'text-rose-300',    bg: 'bg-rose-500/20',    border: 'border-rose-500/30' },
 };
 
-const docTypes = ['transcript', 'certificate', 'id_card', 'birth_certificate', 'photo'];
+const docTypes = ['transcript', 'certificate', 'id_card', 'photo'];
 const docLabels: Record<string, string> = {
   transcript: 'Academic Transcript',
   certificate: 'Grade 10/12 Certificate',
   id_card: 'National ID Card',
-  birth_certificate: 'Birth Certificate',
   photo: 'Passport Photo',
 };
 
@@ -197,7 +196,7 @@ const ApplicationDetailPage: React.FC = () => {
       {/* Global Error Banner */}
       {error && (
         <div className="bg-rose-500/15 border border-rose-500/30 text-rose-300 p-4 rounded-2xl text-xs flex items-start space-x-3 animate-fade-in">
-          <span className="text-base shrink-0 mt-0.5">⚠️</span>
+          <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0 mt-1.5"></span>
           <div className="space-y-1">
             <span className="font-bold block">Upload / Action Notice</span>
             <span className="leading-relaxed block">{error}</span>
@@ -239,7 +238,7 @@ const ApplicationDetailPage: React.FC = () => {
           <div>
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Required Documents</h3>
             <p className="text-xs text-slate-300 mt-0.5">
-              Please upload all 5 required documents to enable final submission.
+              Please upload all required documents to enable final submission.
             </p>
           </div>
           <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-[#0075ff]/15 text-[#00d8d6] border border-[#0075ff]/30">
@@ -361,11 +360,11 @@ const ApplicationDetailPage: React.FC = () => {
                 {docError && (
                   <div className="mt-3 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-start justify-between gap-3 animate-fade-in">
                     <div className="flex items-start space-x-2">
-                      <span className="text-rose-400 font-bold shrink-0 mt-0.5 text-sm">⚠️</span>
+                      <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0 mt-1.5"></span>
                       <div className="space-y-1">
                         <span className="font-semibold block">{docError}</span>
                         <p className="text-[11px] text-rose-200/80 leading-relaxed">
-                          💡 <strong>How to fix:</strong> Use a free online PDF compressor (e.g. iLovePDF, SmallPDF) or reduce the scanning resolution to 150-200 DPI to minimize the file size under 2 MB, then re-upload.
+                          <strong>How to fix:</strong> Use a free online PDF compressor (e.g. iLovePDF, SmallPDF) or reduce the scanning resolution to 150-200 DPI to minimize the file size under 2 MB, then re-upload.
                         </p>
                       </div>
                     </div>

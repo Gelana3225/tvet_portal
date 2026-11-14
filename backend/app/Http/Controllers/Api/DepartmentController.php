@@ -14,8 +14,9 @@ class DepartmentController extends Controller
     public function index(): JsonResponse
     {
         $departments = Department::where('is_active', true)
+            ->withCount(['occupations', 'applications'])
             ->orderBy('name')
-            ->get(['id', 'name', 'code', 'description']);
+            ->get();
 
         return response()->json([
             'departments' => $departments

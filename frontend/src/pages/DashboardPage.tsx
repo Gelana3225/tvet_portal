@@ -28,8 +28,8 @@ const DashboardPage: React.FC = () => {
   };
 
   const currentSection = () => {
+    if (location.pathname === '/dashboard/application' || location.pathname.startsWith('/dashboard/applications/new')) return 'Application Form';
     if (location.pathname.includes('/profile')) return 'Profile';
-    if (location.pathname.includes('/applications/new')) return 'New Application';
     if (location.pathname.includes('/applications')) return 'Applications';
     return 'Dashboard';
   };
@@ -46,22 +46,22 @@ const DashboardPage: React.FC = () => {
           mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="h-full vision-card rounded-3xl p-5 flex flex-col justify-between overflow-y-auto">
+        <div className="h-full institutional-sidebar rounded-3xl p-5 flex flex-col justify-between overflow-y-auto">
           {/* Top Brand & Logo */}
           <div className="space-y-6">
             <div className="flex items-center space-x-3 px-2 py-1">
               <CollegeLogo size={40} />
               <div>
-                <span className="font-extrabold text-sm tracking-wider text-white uppercase block">
+                <span className="sidebar-brand-title font-extrabold text-sm tracking-wider uppercase block">
                   STUDENT PORTAL
                 </span>
-                <span className="text-[10px] text-emerald-400 font-semibold tracking-wider uppercase block">
+                <span className="sidebar-brand-sub text-[10px] font-semibold tracking-wider uppercase block">
                   Hawa Gelan TVET
                 </span>
               </div>
             </div>
 
-            <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-white/15 to-transparent"></div>
+            <div className="sidebar-divider h-[1px] w-full"></div>
 
             {/* Main Menu Links */}
             <div className="space-y-1.5">
@@ -69,17 +69,11 @@ const DashboardPage: React.FC = () => {
                 to="/dashboard"
                 onClick={() => setMobileSidebarOpen(false)}
                 className={`w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-semibold transition ${
-                  isActive('/dashboard')
-                    ? 'bg-[#1a1f37] text-white shadow-md shadow-blue-950/50 border border-white/10'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  isActive('/dashboard') ? 'sidebar-link-active' : 'sidebar-link-inactive'
                 }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
-                    isActive('/dashboard')
-                      ? 'bg-[#0075ff] text-white shadow-lg shadow-blue-500/40'
-                      : 'bg-[#1a1f37] text-[#0075ff]'
-                  }`}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center transition sidebar-icon-box"
                 >
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
@@ -89,20 +83,31 @@ const DashboardPage: React.FC = () => {
               </Link>
 
               <Link
-                to="/dashboard/profile"
+                to="/dashboard/application"
                 onClick={() => setMobileSidebarOpen(false)}
                 className={`w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-semibold transition ${
-                  isActive('/dashboard/profile')
-                    ? 'bg-[#1a1f37] text-white shadow-md shadow-blue-950/50 border border-white/10'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  isActive('/dashboard/application') ? 'sidebar-link-active' : 'sidebar-link-inactive'
                 }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
-                    isActive('/dashboard/profile')
-                      ? 'bg-[#0075ff] text-white shadow-lg shadow-blue-500/40'
-                      : 'bg-[#1a1f37] text-[#0075ff]'
-                  }`}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center transition sidebar-icon-box"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <span>Application Form</span>
+              </Link>
+
+              <Link
+                to="/dashboard/profile"
+                onClick={() => setMobileSidebarOpen(false)}
+                className={`w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-semibold transition ${
+                  isActive('/dashboard/profile') ? 'sidebar-link-active' : 'sidebar-link-inactive'
+                }`}
+              >
+                <div
+                  className="w-8 h-8 rounded-xl flex items-center justify-center transition sidebar-icon-box"
                 >
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
@@ -115,17 +120,11 @@ const DashboardPage: React.FC = () => {
                 to="/dashboard/applications"
                 onClick={() => setMobileSidebarOpen(false)}
                 className={`w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-semibold transition ${
-                  isActive('/dashboard/applications')
-                    ? 'bg-[#1a1f37] text-white shadow-md shadow-blue-950/50 border border-white/10'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  isActive('/dashboard/applications') ? 'sidebar-link-active' : 'sidebar-link-inactive'
                 }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
-                    isActive('/dashboard/applications')
-                      ? 'bg-[#0075ff] text-white shadow-lg shadow-blue-500/40'
-                      : 'bg-[#1a1f37] text-[#0075ff]'
-                  }`}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center transition sidebar-icon-box"
                 >
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
@@ -139,15 +138,15 @@ const DashboardPage: React.FC = () => {
             {/* Account Pages Section */}
             {isStaff && (
               <div className="pt-3">
-                <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400 px-4 mb-2 block">
+                <span className="sidebar-section-title text-[10px] uppercase font-bold tracking-widest px-4 mb-2 block">
                   STAFF ACCESS
                 </span>
                 <Link
                   to="/admin/dashboard"
                   onClick={() => setMobileSidebarOpen(false)}
-                  className="w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-semibold text-emerald-400 hover:text-white hover:bg-white/5 transition"
+                  className="sidebar-staff-link w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-semibold transition"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
@@ -159,12 +158,12 @@ const DashboardPage: React.FC = () => {
           </div>
 
           {/* Bottom Section: Sign Out Button at the very bottom */}
-          <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 mt-auto">
+          <div className="sidebar-signout-border pt-4 border-t mt-auto">
             <button
               onClick={handleLogout}
-              className="w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-bold text-rose-500 hover:text-white bg-rose-500/10 hover:bg-rose-500 transition shadow-sm group cursor-pointer"
+              className="sidebar-signout w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-bold transition shadow-sm group cursor-pointer"
             >
-              <div className="w-8 h-8 rounded-xl bg-rose-500/15 group-hover:bg-white/20 text-rose-500 group-hover:text-white flex items-center justify-center transition">
+              <div className="sidebar-signout-icon w-8 h-8 rounded-xl flex items-center justify-center transition">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
@@ -178,7 +177,7 @@ const DashboardPage: React.FC = () => {
       {/* =========================================================================
           RIGHT MAIN CONTENT AREA
       ========================================================================= */}
-      <div className="flex-1 min-h-screen lg:ml-72 flex flex-col p-4 sm:p-6 lg:p-8 space-y-6">
+      <div className="flex-1 min-h-screen lg:ml-72 flex flex-col p-3 sm:p-4 lg:p-6 space-y-4 min-w-0 max-w-full overflow-x-hidden">
         {/* Top Floating Glassbar Header */}
         <header className="vision-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-4 z-40 backdrop-blur-2xl">
           {/* Breadcrumbs & Page Title */}
@@ -232,9 +231,17 @@ const DashboardPage: React.FC = () => {
 
             {/* Profile Avatar Pill */}
             <div className="flex items-center space-x-2 pl-2">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0075ff] to-[#7551ff] flex items-center justify-center font-bold text-xs text-white uppercase shadow-md shadow-blue-500/30">
-                {user?.name ? user.name.charAt(0) : user?.email?.charAt(0).toUpperCase() || 'S'}
-              </div>
+              {user?.photo_url ? (
+                <img
+                  src={user.photo_url}
+                  alt={user.name || 'User Avatar'}
+                  className="w-8 h-8 rounded-xl object-cover border border-emerald-500/50 shadow-md shadow-emerald-500/20"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0075ff] to-[#7551ff] flex items-center justify-center font-bold text-xs text-white uppercase shadow-md shadow-blue-500/30">
+                  {user?.name ? user.name.charAt(0) : user?.email?.charAt(0).toUpperCase() || 'S'}
+                </div>
+              )}
               <span className="hidden sm:inline-block text-xs font-semibold text-slate-200">
                 {user?.name || user?.email?.split('@')[0]}
               </span>

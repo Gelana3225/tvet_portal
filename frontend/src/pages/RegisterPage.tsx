@@ -131,7 +131,7 @@ const RegisterPage: React.FC = () => {
 
           {error && (
             <div className="bg-rose-500/20 border border-rose-500/40 text-rose-300 p-3.5 rounded-2xl text-xs mb-5 flex items-start space-x-2 backdrop-blur-md">
-              <span className="text-base">⚠️</span>
+              <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0 mt-1"></span>
               <span className="flex-1 leading-relaxed">{error}</span>
             </div>
           )}
@@ -263,7 +263,7 @@ const RegisterPage: React.FC = () => {
       </main>
 
       <footer className="w-full py-4 px-4 text-center text-[11px] text-slate-500 relative z-20">
-        <span>🔒 256-Bit SSL Encrypted • Official Hawa Gelan TVET College Admissions Network</span>
+        <span>256-Bit SSL Encrypted • Official Hawa Gelan TVET College Admissions Network</span>
       </footer>
     </div>
   );

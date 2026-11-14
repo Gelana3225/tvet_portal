@@ -152,7 +152,7 @@ const AdminAdmissionPeriodsPage: React.FC = () => {
 
       {error && (
         <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 px-4 py-3 rounded-2xl text-xs flex items-center justify-between">
-          <span className="flex items-center space-x-2"><span>⚠️</span><span>{error}</span></span>
+          <span className="flex items-center space-x-2"><span className="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span><span>{error}</span></span>
           <button onClick={() => setError('')} className="text-rose-400 hover:text-white font-bold">×</button>
         </div>
       )}

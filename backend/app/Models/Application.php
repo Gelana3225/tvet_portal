@@ -16,6 +16,21 @@ class Application extends Model
         'department_id',
         'occupation_id',
         'qualification_level_id',
+        'primary_school_name',
+        'primary_school_start_year',
+        'primary_school_end_year',
+        'primary_school_woreda',
+        'primary_school_kebele',
+        'secondary_school_name',
+        'secondary_school_start_year',
+        'secondary_school_end_year',
+        'secondary_school_woreda',
+        'secondary_school_kebele',
+        'preparatory_school_name',
+        'preparatory_school_start_year',
+        'preparatory_school_end_year',
+        'preparatory_school_woreda',
+        'preparatory_school_kebele',
         'previous_school',
         'previous_school_name',
         'previous_school_address',
@@ -57,8 +72,14 @@ class Application extends Model
             if (empty($application->current_status)) {
                 $application->current_status = $application->status ?? 'draft';
             }
+        });
+
+        static::saving(function ($application) {
             if (empty($application->previous_school)) {
-                $application->previous_school = $application->previous_school_name ?? 'Not Specified';
+                $application->previous_school = $application->secondary_school_name
+                    ?: ($application->preparatory_school_name
+                    ?: ($application->primary_school_name
+                    ?: ($application->previous_school_name ?: 'Not Specified')));
             }
             if (empty($application->highest_education_level)) {
                 $application->highest_education_level = !empty($application->grade_12_result) ? 'Grade 12' : 'Grade 10';
@@ -86,7 +107,9 @@ class Application extends Model
 
     public function setPreviousSchoolNameAttribute($value)
     {
-        $this->attributes['previous_school'] = $value;
+        if (!empty($value)) {
+            $this->attributes['previous_school'] = $value;
+        }
     }
 
     public function user(): BelongsTo

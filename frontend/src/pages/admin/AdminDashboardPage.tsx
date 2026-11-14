@@ -126,7 +126,8 @@ const AdminDashboardPage: React.FC = () => {
       {error && (
         <div className="bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-300 p-4 rounded-2xl flex items-center justify-between text-xs backdrop-blur-md">
           <div className="flex items-center space-x-2">
-            <span className="font-bold">⚠️ Notice:</span>
+            <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+            <span className="font-bold">Notice:</span>
             <span>{error}</span>
           </div>
           <button onClick={() => setError('')} className="font-bold text-rose-500 hover:text-rose-700">×</button>

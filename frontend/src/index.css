@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
@@ -132,6 +133,48 @@ html.light a[class*="bg-[#0075ff]"] * {
   color: #ffffff !important;
 }
 
+/* =========================================================================
+   SAVE CHANGES BUTTON STYLING (High Contrast in both Dark & Light Themes)
+   ========================================================================= */
+.btn-save-changes {
+  background-color: #ffffff !important;
+  color: #065f46 !important;
+  border: 1.5px solid #10b981 !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.btn-save-changes:hover {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #059669 !important;
+}
+
+html.light .btn-save-changes {
+  background-color: #ffffff !important;
+  color: #065f46 !important;
+  border: 1.5px solid #10b981 !important;
+}
+
+html.light .btn-save-changes:hover {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #059669 !important;
+}
+
+.dark .btn-save-changes,
+html.dark .btn-save-changes {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  color: #6ee7b7 !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.5) !important;
+}
+
+.dark .btn-save-changes:hover,
+html.dark .btn-save-changes:hover {
+  background-color: rgba(16, 185, 129, 0.28) !important;
+  color: #ffffff !important;
+  border-color: #34d399 !important;
+}
+
 /* Light mode track for SVG circular and arc gauges */
 .svg-gauge-track {
   stroke: #1e293b;
@@ -195,6 +238,162 @@ html.light .bg-white\/\[0\.03\] {
 html.light .hover\:bg-white\/5:hover,
 html.light .hover\:bg-white\/10:hover {
   background-color: rgba(226, 232, 240, 0.85) !important;
+}
+
+/* =========================================================================
+   INSTITUTIONAL SIDEBAR THEME (#083C2E)
+   Applied across Student & Admin dashboards in both Dark and Light themes
+   ========================================================================= */
+.institutional-sidebar,
+html.light .institutional-sidebar {
+  background-color: #083C2E !important;
+  background-image: linear-gradient(180deg, #083C2E 0%, #05261d 100%) !important;
+  border: 1px solid rgba(16, 185, 129, 0.25) !important;
+  box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.6), 0 0 25px rgba(8, 60, 46, 0.45) !important;
+  color: #ffffff !important;
+}
+
+/* Ensure brand headers stay crisp white */
+.institutional-sidebar .sidebar-brand-title,
+html.light .institutional-sidebar .sidebar-brand-title {
+  color: #ffffff !important;
+}
+
+.institutional-sidebar .sidebar-brand-sub,
+html.light .institutional-sidebar .sidebar-brand-sub {
+  color: #34d399 !important;
+}
+
+.institutional-sidebar .sidebar-divider,
+html.light .institutional-sidebar .sidebar-divider {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent) !important;
+}
+
+/* Active Navigation Item */
+.institutional-sidebar .sidebar-link-active,
+html.light .institutional-sidebar .sidebar-link-active {
+  background: #0e5c46 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(52, 211, 153, 0.45) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35) !important;
+}
+
+.institutional-sidebar .sidebar-link-active span,
+html.light .institutional-sidebar .sidebar-link-active span {
+  color: #ffffff !important;
+}
+
+.institutional-sidebar .sidebar-link-active .sidebar-icon-box,
+html.light .institutional-sidebar .sidebar-link-active .sidebar-icon-box {
+  background-color: #10b981 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.45) !important;
+}
+
+/* Inactive Navigation Item */
+.institutional-sidebar .sidebar-link-inactive,
+html.light .institutional-sidebar .sidebar-link-inactive {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #a7f3d0 !important;
+}
+
+.institutional-sidebar .sidebar-link-inactive:hover,
+html.light .institutional-sidebar .sidebar-link-inactive:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.institutional-sidebar .sidebar-link-inactive span,
+html.light .institutional-sidebar .sidebar-link-inactive span {
+  color: #d1fae5 !important;
+}
+
+.institutional-sidebar .sidebar-link-inactive:hover span,
+html.light .institutional-sidebar .sidebar-link-inactive:hover span {
+  color: #ffffff !important;
+}
+
+.institutional-sidebar .sidebar-link-inactive .sidebar-icon-box,
+html.light .institutional-sidebar .sidebar-link-inactive .sidebar-icon-box {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #6ee7b7 !important;
+}
+
+.institutional-sidebar .sidebar-link-inactive:hover .sidebar-icon-box,
+html.light .institutional-sidebar .sidebar-link-inactive:hover .sidebar-icon-box {
+  background-color: #0e5c46 !important;
+  color: #ffffff !important;
+}
+
+/* Staff Access Header & Item */
+.institutional-sidebar .sidebar-section-title,
+html.light .institutional-sidebar .sidebar-section-title {
+  color: #6ee7b7 !important;
+  opacity: 0.8 !important;
+}
+
+.institutional-sidebar .sidebar-staff-link,
+html.light .institutional-sidebar .sidebar-staff-link {
+  background: transparent !important;
+  color: #6ee7b7 !important;
+}
+
+.institutional-sidebar .sidebar-staff-link:hover,
+html.light .institutional-sidebar .sidebar-staff-link:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.institutional-sidebar .sidebar-staff-link span,
+html.light .institutional-sidebar .sidebar-staff-link span {
+  color: #6ee7b7 !important;
+}
+
+.institutional-sidebar .sidebar-staff-link:hover span,
+html.light .institutional-sidebar .sidebar-staff-link:hover span {
+  color: #ffffff !important;
+}
+
+/* Sign Out Button */
+.institutional-sidebar .sidebar-signout,
+html.light .institutional-sidebar .sidebar-signout {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+  color: #fca5a5 !important;
+}
+
+.institutional-sidebar .sidebar-signout:hover,
+html.light .institutional-sidebar .sidebar-signout:hover {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+.institutional-sidebar .sidebar-signout span,
+html.light .institutional-sidebar .sidebar-signout span {
+  color: #fca5a5 !important;
+}
+
+.institutional-sidebar .sidebar-signout:hover span,
+html.light .institutional-sidebar .sidebar-signout:hover span {
+  color: #ffffff !important;
+}
+
+.institutional-sidebar .sidebar-signout .sidebar-signout-icon,
+html.light .institutional-sidebar .sidebar-signout .sidebar-signout-icon {
+  background: rgba(239, 68, 68, 0.25) !important;
+  color: #fca5a5 !important;
+}
+
+.institutional-sidebar .sidebar-signout:hover .sidebar-signout-icon,
+html.light .institutional-sidebar .sidebar-signout:hover .sidebar-signout-icon {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+}
+
+.institutional-sidebar .sidebar-signout-border,
+html.light .institutional-sidebar .sidebar-signout-border {
+  border-top-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 /* Custom scrollbars */

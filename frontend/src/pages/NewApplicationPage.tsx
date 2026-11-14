@@ -111,7 +111,8 @@ const NewApplicationPage: React.FC = () => {
 
       {error && (
         <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 px-4 py-3 rounded-2xl text-xs flex items-center space-x-2">
-          <span>⚠️</span><span>{error}</span>
+          <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+          <span>{error}</span>
         </div>
       )}
 

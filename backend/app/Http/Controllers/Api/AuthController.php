@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -98,13 +99,7 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Login successful.',
             'token' => $token,
-            'user' => [
-                'id' => $user->id,
-                'email' => $user->email,
-                'role' => $user->role ? $user->role->name : 'applicant',
-                'is_active' => $user->is_active,
-                'last_login_at' => $user->last_login_at,
-            ]
+            'user' => $this->formatUserResponse($user),
         ], 200);
     }
 
@@ -146,13 +141,34 @@ class AuthController extends Controller
         }
 
         return response()->json([
-            'user' => [
-                'id' => $user->id,
-                'email' => $user->email,
-                'role' => $user->role ? $user->role->name : 'applicant',
-                'is_active' => $user->is_active,
-                'last_login_at' => $user->last_login_at,
-            ]
+            'user' => $this->formatUserResponse($user),
         ], 200);
+    }
+
+    /**
+     * Format user response with profile metadata and photo URL
+     */
+    private function formatUserResponse(User $user): array
+    {
+        $photoUrl = null;
+        $profile = $user->applicantProfile;
+        if ($profile && $profile->profile_photo_path) {
+            $photoUrl = url(Storage::url($profile->profile_photo_path));
+        }
+
+        $displayName = $user->name;
+        if ($profile && !empty($profile->first_name)) {
+            $displayName = trim($profile->first_name . ' ' . $profile->father_name);
+        }
+
+        return [
+            'id' => $user->id,
+            'name' => $displayName ?: ($user->email ? explode('@', $user->email)[0] : 'User'),
+            'email' => $user->email,
+            'role' => $user->role ? $user->role->name : 'applicant',
+            'is_active' => $user->is_active,
+            'photo_url' => $photoUrl,
+            'last_login_at' => $user->last_login_at,
+        ];
     }
 }

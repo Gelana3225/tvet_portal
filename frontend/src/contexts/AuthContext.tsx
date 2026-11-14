@@ -7,6 +7,7 @@ export interface User {
   name?: string;
   role: string;
   is_active: boolean;
+  photo_url?: string | null;
 }
 
 interface AuthContextType {

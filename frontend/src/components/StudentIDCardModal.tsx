@@ -1,15 +1,53 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import CollegeLogo from './CollegeLogo';
 import collegeLogoImg from '../assets/college-logo.png';
 
 const loadImage = (src: string): Promise<HTMLImageElement> => {
   return new Promise((resolve, reject) => {
+    // First try without crossOrigin (works for display, may taint canvas)
     const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
-    img.onerror = (e) => reject(e);
+    img.onerror = () => {
+      // Try with crossOrigin anonymous as fallback
+      const img2 = new Image();
+      img2.crossOrigin = 'anonymous';
+      img2.onload = () => resolve(img2);
+      img2.onerror = (e) => reject(e);
+      img2.src = src + (src.includes('?') ? '&' : '?') + '_t=' + Date.now();
+    };
     img.src = src;
   });
+};
+
+export const resolvePhotoUrl = (rawUrl?: string | null): string | null => {
+  if (!rawUrl) return null;
+  const url = rawUrl.trim();
+  if (!url) return null;
+
+  // Blob and data URLs
+  if (url.startsWith('blob:') || url.startsWith('data:')) {
+    return url;
+  }
+
+  const backendOrigin = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api')
+    .replace(/\/api\/?$/, '');
+
+  // If already absolute http/https
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.pathname.startsWith('/storage/')) {
+        return `${backendOrigin}${parsed.pathname}`;
+      }
+    } catch {
+      // ignore
+    }
+    return url;
+  }
+
+  // Relative storage path: e.g. "applicant_photos/..." or "/storage/..." or "storage/..."
+  const cleanPath = url.replace(/^\/?storage\/?/, '').replace(/^\/+/, '');
+  return `${backendOrigin}/storage/${cleanPath}`;
 };
 
 export interface StudentIDData {
@@ -56,21 +94,37 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
   const [imgError, setImgError] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
+  useEffect(() => {
+    setImgError(false);
+  }, [student.photo_url]);
+
   const handlePrint = () => {
     window.print();
   };
 
   const isImageFile = (url?: string | null) => {
     if (!url) return false;
-    const cleanUrl = url.split('?')[0].toLowerCase();
-    return (
+    if (url.startsWith('data:image/') || url.startsWith('blob:')) return true;
+    const cleanUrl = url.split('?')[0].split('#')[0].toLowerCase();
+    if (
       cleanUrl.endsWith('.jpg') ||
       cleanUrl.endsWith('.jpeg') ||
       cleanUrl.endsWith('.png') ||
       cleanUrl.endsWith('.webp') ||
-      cleanUrl.includes('image')
-    );
+      cleanUrl.endsWith('.gif') ||
+      cleanUrl.endsWith('.bmp') ||
+      cleanUrl.endsWith('.svg')
+    ) {
+      return true;
+    }
+    if (cleanUrl.includes('applicant_photos') || cleanUrl.includes('photo')) {
+      return !cleanUrl.endsWith('.pdf') && !cleanUrl.endsWith('.doc') && !cleanUrl.endsWith('.docx');
+    }
+    return false;
   };
+
+  const resolvedPhoto = resolvePhotoUrl(student.photo_url);
+  const hasValidPhoto = !!resolvedPhoto && isImageFile(resolvedPhoto) && !imgError;
 
   // Trainee Initials for avatar fallback
   const initials = student.full_name
@@ -108,9 +162,9 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
 
       // Preload student photo if available
       let loadedStudentPhoto: HTMLImageElement | null = null;
-      if (student.photo_url && isImageFile(student.photo_url) && !imgError) {
+      if (hasValidPhoto && resolvedPhoto) {
         try {
-          loadedStudentPhoto = await loadImage(student.photo_url);
+          loadedStudentPhoto = await loadImage(resolvedPhoto);
         } catch {
           loadedStudentPhoto = null;
         }
@@ -263,7 +317,7 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
         ctx.font = 'bold 15px sans-serif';
         ctx.fillStyle = '#6ee7b7';
         ctx.textAlign = 'center';
-        ctx.fillText('✓ VERIFIED TRAINEE', 155, 423);
+        ctx.fillText('VERIFIED TRAINEE', 155, 423);
 
         // ID Box below photo
         ctx.fillStyle = isGreen ? '#021f15' : '#ecfdf5';
@@ -531,7 +585,7 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
         ctx.fillText('Emergency Phone:', 600, 255);
         ctx.font = '900 20px monospace';
         ctx.fillStyle = '#facc15';
-        ctx.fillText(`☎ ${student.emergency_contact_phone || '0912000000'}`, 600, 285);
+        ctx.fillText(`TEL: ${student.emergency_contact_phone || '0912000000'}`, 600, 285);
 
         // Rules Box
         ctx.fillStyle = isGreen ? 'rgba(2, 33, 23, 0.6)' : '#ffffff';
@@ -692,9 +746,9 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
                 printColorAdjust: 'exact',
               }}
             >
-              {student.photo_url && isImageFile(student.photo_url) && !imgError ? (
+              {hasValidPhoto && resolvedPhoto ? (
                 <img
-                  src={student.photo_url}
+                  src={resolvedPhoto}
                   alt={student.full_name}
                   onError={() => setImgError(true)}
                   className="w-full h-full object-cover"
@@ -731,8 +785,8 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
                   printColorAdjust: 'exact',
                 }}
               >
-                <span className="text-[7.5px] font-bold tracking-wider" style={{ color: '#6ee7b7' }}>
-                  ✓ VERIFIED TRAINEE
+                <span className="text-[7.5px] font-bold tracking-wider uppercase" style={{ color: '#6ee7b7' }}>
+                  VERIFIED TRAINEE
                 </span>
               </div>
             </div>
@@ -1208,7 +1262,7 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
                 className="font-mono font-black"
                 style={{ color: isGreen ? '#facc15' : '#047857' }}
               >
-                ☎ {student.emergency_contact_phone || '0912000000'}
+                TEL: {student.emergency_contact_phone || '0912000000'}
               </div>
             </div>
           </div>
@@ -1327,7 +1381,11 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
         {/* Modal Top Bar */}
         <div className="flex items-center justify-between pb-4 border-b border-white/10 no-print">
           <div className="flex items-center space-x-2.5">
-            <span className="text-2xl">🪪</span>
+            <div className="w-8 h-8 rounded-xl bg-[#0075ff]/20 text-[#0075ff] flex items-center justify-center">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+              </svg>
+            </div>
             <div>
               <h3 className="text-base font-bold text-white leading-tight">
                 Official Student ID Badge
@@ -1341,8 +1399,11 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center font-bold transition cursor-pointer"
+            aria-label="Close modal"
           >
-            ✕
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
@@ -1443,7 +1504,9 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
               className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-600/30 transition flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
               title="Download crystal-clear PNG image file"
             >
-              <span>⬇️</span>
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
               <span>{downloading ? 'Exporting...' : 'Download Image (PNG)'}</span>
             </button>
 
@@ -1454,7 +1517,9 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({ student,
               className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/30 transition flex items-center space-x-1.5 cursor-pointer transform hover:-translate-y-0.5"
               title="Print or Save as PDF"
             >
-              <span>🖨️</span>
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
               <span>Print / Save as PDF</span>
             </button>
           </div>

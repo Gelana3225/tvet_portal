@@ -199,7 +199,7 @@ const AdminApplicationsPage: React.FC = () => {
                       <div className="font-bold text-white">{app.applicant.full_name}</div>
                       <div className="text-[11px] text-slate-400">{app.applicant.email}</div>
                       {app.applicant.phone && (
-                        <div className="text-[11px] text-slate-400">📞 {app.applicant.phone}</div>
+                        <div className="text-[11px] text-slate-400">{app.applicant.phone}</div>
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">

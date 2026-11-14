@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { profileApi } from '../services/api';
+import { profileApi, applicationApi } from '../services/api';
+import { resolvePhotoUrl } from '../components/StudentIDCardModal';
 
 const inputCls = "w-full px-4 py-3 vision-input rounded-xl text-sm placeholder:text-slate-500 font-medium";
 const labelCls = "block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5";
@@ -9,7 +10,9 @@ const ProfilePage: React.FC = () => {
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [isApproved, setIsApproved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [formData, setFormData] = useState({
     first_name: '',
     father_name: '',
@@ -35,32 +38,49 @@ const ProfilePage: React.FC = () => {
 
   const loadProfile = async () => {
     try {
-      const data = await profileApi.getProfile();
-      if (data.profile) {
-        setProfile(data.profile);
+      const [profileRes, appsRes] = await Promise.allSettled([
+        profileApi.getProfile(),
+        applicationApi.getApplications(),
+      ]);
+
+      let approved = false;
+      if (appsRes.status === 'fulfilled' && appsRes.value?.applications) {
+        approved = appsRes.value.applications.some((app: any) => app.status === 'approved');
+      }
+
+      if (profileRes.status === 'fulfilled' && profileRes.value?.profile) {
+        const p = profileRes.value.profile;
+        if (p.is_approved) approved = true;
+        setProfile(p);
+        setIsApproved(approved);
         setFormData({
-          first_name: data.profile.first_name || '',
-          father_name: data.profile.father_name || '',
-          grandfather_name: data.profile.grandfather_name || '',
-          gender: data.profile.gender || '',
-          date_of_birth: data.profile.date_of_birth || '',
-          nationality: data.profile.nationality || 'Ethiopian',
-          phone: data.profile.phone || '',
-          email: data.profile.email || '',
-          region: data.profile.address?.region || '',
-          zone: data.profile.address?.zone || '',
-          woreda: data.profile.address?.woreda || '',
-          kebele: data.profile.address?.kebele || '',
-          house_number: data.profile.address?.house_number || '',
-          emergency_contact_name: data.profile.emergency_contact?.name || '',
-          emergency_contact_phone: data.profile.emergency_contact?.phone || '',
-          emergency_contact_relationship: data.profile.emergency_contact?.relationship || '',
+          first_name: p.first_name || '',
+          father_name: p.father_name || '',
+          grandfather_name: p.grandfather_name || '',
+          gender: p.gender || '',
+          date_of_birth: p.date_of_birth || '',
+          nationality: p.nationality || 'Ethiopian',
+          phone: p.phone || '',
+          email: p.email || '',
+          region: p.address?.region || '',
+          zone: p.address?.zone || '',
+          woreda: p.address?.woreda || '',
+          kebele: p.address?.kebele || '',
+          house_number: p.address?.house_number || '',
+          emergency_contact_name: p.emergency_contact?.name || '',
+          emergency_contact_phone: p.emergency_contact?.phone || '',
+          emergency_contact_relationship: p.emergency_contact?.relationship || '',
         });
+        if (approved) {
+          setEditing(false);
+        }
       } else {
-        setEditing(true);
+        if (!approved) {
+          setEditing(true);
+        }
       }
     } catch (err: any) {
-      if (err.response?.status === 404) setEditing(true);
+      if (err.response?.status === 404 && !isApproved) setEditing(true);
     } finally {
       setLoading(false);
     }
@@ -68,6 +88,11 @@ const ProfilePage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isApproved) {
+      setError('Profile cannot be edited after your application has been approved.');
+      setEditing(false);
+      return;
+    }
     setError('');
     setSuccess('');
     setSaving(true);
@@ -92,6 +117,33 @@ const ProfilePage: React.FC = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Photo exceeds maximum allowed size of 2MB.');
+      e.target.value = '';
+      return;
+    }
+
+    try {
+      setPhotoUploading(true);
+      setError('');
+      setSuccess('');
+      const res = await profileApi.uploadPhoto(file);
+      if (res?.profile) {
+        setProfile(res.profile);
+      }
+      setSuccess('Profile photo updated successfully!');
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Failed to upload photo.');
+    } finally {
+      setPhotoUploading(false);
+      e.target.value = '';
+    }
+  };
+
   if (loading) {
     return (
       <div className="p-6 flex items-center justify-center min-h-[300px]">
@@ -103,8 +155,8 @@ const ProfilePage: React.FC = () => {
     );
   }
 
-  /* ── VIEW MODE ── */
-  if (!editing && profile) {
+  /* ── VIEW MODE (LOCKED IF APPROVED) ── */
+  if ((!editing || isApproved) && profile) {
     const infoRow = (label: string, value: string) => (
       <div>
         <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">{label}</span>
@@ -118,22 +170,41 @@ const ProfilePage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-white">My Profile</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Your personal information on file</p>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {isApproved ? 'Official Matriculation Record on file' : 'Your personal information on file'}
+            </p>
           </div>
-          <button
-            onClick={() => setEditing(true)}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#0075ff] hover:bg-[#0060df] text-white text-xs font-bold rounded-xl shadow-lg shadow-blue-500/30 transition transform hover:-translate-y-0.5"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-            <span>Edit Profile</span>
-          </button>
+          {isApproved ? (
+            <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>Official Record (Locked)</span>
+            </span>
+          ) : (
+            <button
+              onClick={() => setEditing(true)}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#0075ff] hover:bg-[#0060df] text-white text-xs font-bold rounded-xl shadow-lg shadow-blue-500/30 transition transform hover:-translate-y-0.5"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <span>Edit Profile</span>
+            </button>
+          )}
         </div>
+
+        {isApproved && (
+          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center space-x-3">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <p className="leading-relaxed">
+              <strong>Admission Approved:</strong> Your application has been officially approved by Hawa Gelan TVET College. Personal profile editing is locked. If you need to make legal corrections, please contact the Registrar's Office.
+            </p>
+          </div>
+        )}
 
         {success && (
           <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-4 py-3 rounded-2xl text-xs flex items-center space-x-2">
-            <span>✅</span><span>{success}</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span>{success}</span>
           </div>
         )}
 
@@ -141,9 +212,17 @@ const ProfilePage: React.FC = () => {
         <div className="vision-card-glow rounded-3xl p-6 relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0075ff] to-transparent" />
           <div className="flex items-center space-x-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0075ff] via-[#102a71] to-[#7551ff] flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-blue-500/30 shrink-0">
-              {profile.first_name?.charAt(0)?.toUpperCase() || '?'}
-            </div>
+            {resolvePhotoUrl(profile.photo_url || profile.profile_photo_path) ? (
+              <img
+                src={resolvePhotoUrl(profile.photo_url || profile.profile_photo_path)!}
+                alt={profile.full_name || 'Profile Photograph'}
+                className="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-500 shadow-lg shadow-emerald-500/20 shrink-0"
+              />
+            ) : (
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0075ff] via-[#102a71] to-[#7551ff] flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-blue-500/30 shrink-0">
+                {profile.first_name?.charAt(0)?.toUpperCase() || '?'}
+              </div>
+            )}
             <div>
               <h3 className="text-xl font-black text-white">{profile.full_name || `${profile.first_name} ${profile.father_name}`}</h3>
               <p className="text-sm text-slate-400 mt-0.5 capitalize">{profile.gender} • {profile.nationality}</p>
@@ -235,11 +314,49 @@ const ProfilePage: React.FC = () => {
 
       {error && (
         <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 px-4 py-3 rounded-2xl text-xs flex items-center space-x-2">
-          <span>⚠️</span><span>{error}</span>
+          <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+          <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Profile Photograph */}
+        <div className="vision-card rounded-3xl p-6">
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0075ff] to-transparent rounded-t-3xl" />
+          <div className={sectionTitleCls}>
+            <div className="w-5 h-5 rounded-md bg-[#0075ff]/20 flex items-center justify-center">
+              <svg className="w-3 h-3 text-[#0075ff]" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" /></svg>
+            </div>
+            <span>Profile Photograph</span>
+          </div>
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            {resolvePhotoUrl(profile?.photo_url || profile?.profile_photo_path) ? (
+              <img
+                src={resolvePhotoUrl(profile?.photo_url || profile?.profile_photo_path)!}
+                alt="Profile Preview"
+                className="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-500 shadow-lg shrink-0"
+              />
+            ) : (
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0075ff] via-[#102a71] to-[#7551ff] flex items-center justify-center text-white text-2xl font-black shrink-0">
+                {formData.first_name?.charAt(0)?.toUpperCase() || '?'}
+              </div>
+            )}
+            <div>
+              <label className="cursor-pointer inline-flex items-center space-x-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl border border-white/10 transition">
+                <span>{photoUploading ? 'Uploading...' : profile?.photo_url ? 'Replace Photo' : 'Upload Photo'}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/jpg"
+                  disabled={photoUploading}
+                  onChange={handlePhotoUpload}
+                  className="hidden"
+                />
+              </label>
+              <p className="text-[11px] text-slate-400 mt-1">Accepted formats: JPG, PNG (Max 2MB)</p>
+            </div>
+          </div>
+        </div>
+
         {/* Personal Information */}
         <div className="vision-card rounded-3xl p-6">
           <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0075ff] to-transparent rounded-t-3xl" />

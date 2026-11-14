@@ -24,19 +24,28 @@ class StoreApplicantProfileRequest extends FormRequest
         return [
             // Ethiopian naming convention
             'first_name' => ['required', 'string', 'max:100'],
+            'local_first_name' => ['nullable', 'string', 'max:100'],
             'father_name' => ['required', 'string', 'max:100'],
+            'local_father_name' => ['nullable', 'string', 'max:100'],
             'grandfather_name' => ['required', 'string', 'max:100'],
+            'local_grandfather_name' => ['nullable', 'string', 'max:100'],
             
             // Personal information
             'gender' => ['required', 'in:male,female'],
             'date_of_birth' => ['required', 'date', 'before:today', 'after:1940-01-01'],
             'nationality' => ['required', 'string', 'max:100'],
+            'place_of_birth' => ['nullable', 'string', 'max:100'],
+            'local_place_of_birth' => ['nullable', 'string', 'max:100'],
+            'mother_tongue' => ['nullable', 'string', 'max:100'],
+            'national_id_number' => ['nullable', 'string', 'max:50'],
+            'marital_status' => ['nullable', 'string', 'max:50'],
+            'health_status' => ['nullable', 'string', 'max:100'],
             
             // Photo upload
             'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png', 'max:2048'], // 2MB max
             
-            // Contact information
-            'phone' => ['required', 'string', 'regex:/^(\+251|0)[79]\d{8}$/'], // Ethiopian phone format
+            // Contact information (nullable during draft stage; validated prior to final submission)
+            'phone' => ['nullable', 'string', 'regex:/^(\+251|0)[79]\d{8}$/'], // Ethiopian phone format
             'email' => ['nullable', 'email', 'max:255'],
             
             // Ethiopian address system
@@ -46,10 +55,10 @@ class StoreApplicantProfileRequest extends FormRequest
             'kebele' => ['required', 'string', 'max:100'],
             'house_number' => ['nullable', 'string', 'max:50'],
             
-            // Emergency contact
-            'emergency_contact_name' => ['required', 'string', 'max:255'],
-            'emergency_contact_phone' => ['required', 'string', 'regex:/^(\+251|0)[79]\d{8}$/'],
-            'emergency_contact_relationship' => ['required', 'string', 'max:100'],
+            // Emergency contact (nullable during draft stage; validated prior to final submission)
+            'emergency_contact_name' => ['nullable', 'string', 'max:255'],
+            'emergency_contact_phone' => ['nullable', 'string', 'regex:/^(\+251|0)[79]\d{8}$/'],
+            'emergency_contact_relationship' => ['nullable', 'string', 'max:100'],
         ];
     }
 

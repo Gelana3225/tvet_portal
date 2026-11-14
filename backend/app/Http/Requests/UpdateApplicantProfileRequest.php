@@ -24,19 +24,28 @@ class UpdateApplicantProfileRequest extends FormRequest
         return [
             // Ethiopian naming convention
             'first_name' => ['sometimes', 'required', 'string', 'max:100'],
+            'local_first_name' => ['nullable', 'string', 'max:100'],
             'father_name' => ['sometimes', 'required', 'string', 'max:100'],
+            'local_father_name' => ['nullable', 'string', 'max:100'],
             'grandfather_name' => ['sometimes', 'required', 'string', 'max:100'],
+            'local_grandfather_name' => ['nullable', 'string', 'max:100'],
             
             // Personal information
             'gender' => ['sometimes', 'required', 'in:male,female'],
             'date_of_birth' => ['sometimes', 'required', 'date', 'before:today', 'after:1940-01-01'],
             'nationality' => ['sometimes', 'required', 'string', 'max:100'],
+            'place_of_birth' => ['nullable', 'string', 'max:100'],
+            'local_place_of_birth' => ['nullable', 'string', 'max:100'],
+            'mother_tongue' => ['nullable', 'string', 'max:100'],
+            'national_id_number' => ['nullable', 'string', 'max:50'],
+            'marital_status' => ['nullable', 'string', 'max:50'],
+            'health_status' => ['nullable', 'string', 'max:100'],
             
             // Photo upload
             'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png', 'max:2048'],
             
             // Contact information
-            'phone' => ['sometimes', 'required', 'string', 'regex:/^(\+251|0)[79]\d{8}$/'],
+            'phone' => ['sometimes', 'nullable', 'string', 'regex:/^(\+251|0)[79]\d{8}$/'],
             'email' => ['nullable', 'email', 'max:255'],
             
             // Ethiopian address system
@@ -47,9 +56,9 @@ class UpdateApplicantProfileRequest extends FormRequest
             'house_number' => ['nullable', 'string', 'max:50'],
             
             // Emergency contact
-            'emergency_contact_name' => ['sometimes', 'required', 'string', 'max:255'],
-            'emergency_contact_phone' => ['sometimes', 'required', 'string', 'regex:/^(\+251|0)[79]\d{8}$/'],
-            'emergency_contact_relationship' => ['sometimes', 'required', 'string', 'max:100'],
+            'emergency_contact_name' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'emergency_contact_phone' => ['sometimes', 'nullable', 'string', 'regex:/^(\+251|0)[79]\d{8}$/'],
+            'emergency_contact_relationship' => ['sometimes', 'nullable', 'string', 'max:100'],
         ];
     }
 

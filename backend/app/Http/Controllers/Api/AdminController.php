@@ -279,11 +279,21 @@ class AdminController extends Controller
 
         $profile = $application->user ? $application->user->applicantProfile : null;
 
+        $photoPath = $profile ? ($profile->profile_photo_path ?: $profile->photo_path) : null;
+        if (!$photoPath && $application->documents) {
+            $photoDoc = $application->documents->firstWhere('document_type', 'photo');
+            if ($photoDoc) {
+                $photoPath = $photoDoc->file_path;
+            }
+        }
+        $photoUrl = $photoPath ? url(Storage::url($photoPath)) : null;
+
         return response()->json([
             'application' => [
                 'id' => $application->id,
                 'application_number' => $application->application_number,
                 'status' => $application->current_status,
+                'declaration_accepted' => (bool)$application->declaration_accepted,
                 'submitted_at' => $application->submitted_at,
                 'reviewed_at' => $application->reviewed_at,
                 'approval_notes' => $application->approval_notes,
@@ -304,8 +314,13 @@ class AdminController extends Controller
                         'gender' => $profile->gender,
                         'date_of_birth' => $profile->date_of_birth ? $profile->date_of_birth->format('Y-m-d') : null,
                         'nationality' => $profile->nationality,
-                        'phone' => $profile->phone_number,
-                        'photo_url' => $profile->profile_photo_path ? url(Storage::url($profile->profile_photo_path)) : null,
+                        'phone' => $profile->phone_number ?: $profile->phone,
+                        'national_id_number' => $profile->national_id_number,
+                        'mother_tongue' => $profile->mother_tongue,
+                        'place_of_birth' => $profile->place_of_birth,
+                        'marital_status' => $profile->marital_status,
+                        'health_status' => $profile->health_status,
+                        'photo_url' => $photoUrl,
                         'region' => $profile->region,
                         'zone' => $profile->zone,
                         'woreda' => $profile->woreda,
@@ -338,8 +353,26 @@ class AdminController extends Controller
                     ] : null,
                 ],
                 'qualifications' => [
-                    'previous_school_name' => $application->previous_school_name,
+                    'previous_school_name' => $application->previous_school_name ?: $application->previous_school,
                     'previous_school_address' => $application->previous_school_address,
+                    'highest_education_level' => $application->highest_education_level,
+                    'completion_year' => $application->completion_year,
+                    'certificate_info' => $application->certificate_info,
+                    'primary_school_name' => $application->primary_school_name,
+                    'primary_school_start_year' => $application->primary_school_start_year,
+                    'primary_school_end_year' => $application->primary_school_end_year,
+                    'primary_school_woreda' => $application->primary_school_woreda,
+                    'primary_school_kebele' => $application->primary_school_kebele,
+                    'secondary_school_name' => $application->secondary_school_name,
+                    'secondary_school_start_year' => $application->secondary_school_start_year,
+                    'secondary_school_end_year' => $application->secondary_school_end_year,
+                    'secondary_school_woreda' => $application->secondary_school_woreda,
+                    'secondary_school_kebele' => $application->secondary_school_kebele,
+                    'preparatory_school_name' => $application->preparatory_school_name,
+                    'preparatory_school_start_year' => $application->preparatory_school_start_year,
+                    'preparatory_school_end_year' => $application->preparatory_school_end_year,
+                    'preparatory_school_woreda' => $application->preparatory_school_woreda,
+                    'preparatory_school_kebele' => $application->preparatory_school_kebele,
                     'grade_10_result' => $application->grade_10_result,
                     'grade_12_result' => $application->grade_12_result,
                     'has_disability' => $application->has_disability,

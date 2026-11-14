@@ -20,7 +20,7 @@ export const profileApi = {
   uploadPhoto: async (file: File) => {
     const formData = new FormData();
     formData.append('photo', file);
-    const response = await api.post('/profile', formData, {
+    const response = await api.post('/profile/photo', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
     return response.data;

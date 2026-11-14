@@ -9,8 +9,8 @@ import DashboardPage from './pages/DashboardPage';
 import StudentDashboardHomePage from './pages/StudentDashboardHomePage';
 import ProfilePage from './pages/ProfilePage';
 import ApplicationsPage from './pages/ApplicationsPage';
-import NewApplicationPage from './pages/NewApplicationPage';
 import ApplicationDetailPage from './pages/ApplicationDetailPage';
+import StudentApplicationPortal from './pages/StudentApplicationPortal';
 import AdminLayout from './pages/admin/AdminLayout';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminApplicationsPage from './pages/admin/AdminApplicationsPage';
@@ -39,10 +39,12 @@ function App() {
             }
           >
             <Route index element={<StudentDashboardHomePage />} />
+            <Route path="application" element={<StudentApplicationPortal />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="applications" element={<ApplicationsPage />} />
-            <Route path="applications/new" element={<NewApplicationPage />} />
-            <Route path="applications/:id" element={<ApplicationDetailPage />} />
+            <Route path="applications/new" element={<StudentApplicationPortal />} />
+            <Route path="applications/:id" element={<StudentApplicationPortal />} />
+            <Route path="applications/legacy/:id" element={<ApplicationDetailPage />} />
           </Route>
 
           {/* Admin & Registrar Portal Routes */}

@@ -43,22 +43,22 @@ const AdminLayout: React.FC = () => {
           mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="h-full vision-card rounded-3xl p-5 flex flex-col justify-between overflow-y-auto">
+        <div className="h-full institutional-sidebar rounded-3xl p-5 flex flex-col justify-between overflow-y-auto">
           {/* Top Brand & Logo */}
           <div className="space-y-6">
             <div className="flex items-center space-x-3 px-2 py-1">
               <CollegeLogo size={40} />
               <div>
-                <span className="font-extrabold text-sm tracking-wider text-white uppercase block">
+                <span className="sidebar-brand-title font-extrabold text-sm tracking-wider uppercase block">
                   REGISTRAR & ADMIN
                 </span>
-                <span className="text-[10px] text-emerald-400 font-semibold tracking-wider uppercase block">
+                <span className="sidebar-brand-sub text-[10px] font-semibold tracking-wider uppercase block">
                   Hawa Gelan TVET
                 </span>
               </div>
             </div>
 
-            <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-white/15 to-transparent"></div>
+            <div className="sidebar-divider h-[1px] w-full"></div>
 
             {/* Main Menu Links */}
             <div className="space-y-1.5">
@@ -66,17 +66,11 @@ const AdminLayout: React.FC = () => {
                 to="/admin/dashboard"
                 onClick={() => setMobileSidebarOpen(false)}
                 className={`w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-semibold transition ${
-                  isActive('/admin/dashboard')
-                    ? 'bg-[#1a1f37] text-white shadow-md shadow-blue-950/50 border border-white/10'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  isActive('/admin/dashboard') ? 'sidebar-link-active' : 'sidebar-link-inactive'
                 }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
-                    isActive('/admin/dashboard')
-                      ? 'bg-[#0075ff] text-white shadow-lg shadow-blue-500/40'
-                      : 'bg-[#1a1f37] text-[#0075ff]'
-                  }`}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center transition sidebar-icon-box"
                 >
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
@@ -89,17 +83,11 @@ const AdminLayout: React.FC = () => {
                 to="/admin/applications"
                 onClick={() => setMobileSidebarOpen(false)}
                 className={`w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-semibold transition ${
-                  isActive('/admin/applications')
-                    ? 'bg-[#1a1f37] text-white shadow-md shadow-blue-950/50 border border-white/10'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  isActive('/admin/applications') ? 'sidebar-link-active' : 'sidebar-link-inactive'
                 }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
-                    isActive('/admin/applications')
-                      ? 'bg-[#0075ff] text-white shadow-lg shadow-blue-500/40'
-                      : 'bg-[#1a1f37] text-[#0075ff]'
-                  }`}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center transition sidebar-icon-box"
                 >
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
@@ -113,17 +101,11 @@ const AdminLayout: React.FC = () => {
                 to="/admin/students"
                 onClick={() => setMobileSidebarOpen(false)}
                 className={`w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-semibold transition ${
-                  isActive('/admin/students')
-                    ? 'bg-[#1a1f37] text-white shadow-md shadow-blue-950/50 border border-white/10'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  isActive('/admin/students') ? 'sidebar-link-active' : 'sidebar-link-inactive'
                 }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
-                    isActive('/admin/students')
-                      ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/40'
-                      : 'bg-[#1a1f37] text-emerald-400'
-                  }`}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center transition sidebar-icon-box"
                 >
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a10.974 10.974 0 01-1.25 5.949A1 1 0 004.91 15.5h10.18a1 1 0 00.91-1.5 10.974 10.974 0 01-1.25-5.949l2.644-1.131a1 1 0 000-1.84l-7-3zM5.986 8.367l4.014 1.72 4.014-1.72-4.014-1.72-4.014 1.72z" />
@@ -136,17 +118,11 @@ const AdminLayout: React.FC = () => {
                 to="/admin/admission-periods"
                 onClick={() => setMobileSidebarOpen(false)}
                 className={`w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-semibold transition ${
-                  isActive('/admin/admission-periods')
-                    ? 'bg-[#1a1f37] text-white shadow-md shadow-blue-950/50 border border-white/10'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  isActive('/admin/admission-periods') ? 'sidebar-link-active' : 'sidebar-link-inactive'
                 }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
-                    isActive('/admin/admission-periods')
-                      ? 'bg-[#0075ff] text-white shadow-lg shadow-blue-500/40'
-                      : 'bg-[#1a1f37] text-[#0075ff]'
-                  }`}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center transition sidebar-icon-box"
                 >
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
@@ -158,12 +134,12 @@ const AdminLayout: React.FC = () => {
           </div>
 
           {/* Bottom Section: Sign Out Button at the very bottom */}
-          <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 mt-auto">
+          <div className="sidebar-signout-border pt-4 border-t mt-auto">
             <button
               onClick={handleLogout}
-              className="w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-bold text-rose-500 hover:text-white bg-rose-500/10 hover:bg-rose-500 transition shadow-sm group cursor-pointer"
+              className="sidebar-signout w-full flex items-center space-x-3.5 px-4 py-3 rounded-2xl text-xs font-bold transition shadow-sm group cursor-pointer"
             >
-              <div className="w-8 h-8 rounded-xl bg-rose-500/15 group-hover:bg-white/20 text-rose-500 group-hover:text-white flex items-center justify-center transition">
+              <div className="sidebar-signout-icon w-8 h-8 rounded-xl flex items-center justify-center transition">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>

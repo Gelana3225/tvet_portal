@@ -77,8 +77,43 @@ class ApplicationController extends Controller
             ->first();
 
         if ($existingApplication) {
+            if ($existingApplication->current_status === 'draft') {
+                $existingApplication->update([
+                    'department_id' => $request->department_id ?: $existingApplication->department_id,
+                    'occupation_id' => $request->occupation_id ?: $existingApplication->occupation_id,
+                    'qualification_level_id' => $request->qualification_level_id ?: $existingApplication->qualification_level_id,
+                    'primary_school_name' => $request->primary_school_name ?? $existingApplication->primary_school_name,
+                    'primary_school_start_year' => $request->primary_school_start_year ?? $existingApplication->primary_school_start_year,
+                    'primary_school_end_year' => $request->primary_school_end_year ?? $existingApplication->primary_school_end_year,
+                    'primary_school_woreda' => $request->primary_school_woreda ?? $existingApplication->primary_school_woreda,
+                    'primary_school_kebele' => $request->primary_school_kebele ?? $existingApplication->primary_school_kebele,
+                    'secondary_school_name' => $request->secondary_school_name ?? $existingApplication->secondary_school_name,
+                    'secondary_school_start_year' => $request->secondary_school_start_year ?? $existingApplication->secondary_school_start_year,
+                    'secondary_school_end_year' => $request->secondary_school_end_year ?? $existingApplication->secondary_school_end_year,
+                    'secondary_school_woreda' => $request->secondary_school_woreda ?? $existingApplication->secondary_school_woreda,
+                    'secondary_school_kebele' => $request->secondary_school_kebele ?? $existingApplication->secondary_school_kebele,
+                    'preparatory_school_name' => $request->preparatory_school_name ?? $existingApplication->preparatory_school_name,
+                    'preparatory_school_start_year' => $request->preparatory_school_start_year ?? $existingApplication->preparatory_school_start_year,
+                    'preparatory_school_end_year' => $request->preparatory_school_end_year ?? $existingApplication->preparatory_school_end_year,
+                    'preparatory_school_woreda' => $request->preparatory_school_woreda ?? $existingApplication->preparatory_school_woreda,
+                    'preparatory_school_kebele' => $request->preparatory_school_kebele ?? $existingApplication->preparatory_school_kebele,
+                    'previous_school' => $request->secondary_school_name ?: ($request->preparatory_school_name ?: ($request->primary_school_name ?: ($request->previous_school_name ?: $existingApplication->previous_school))),
+                    'previous_school_name' => $request->secondary_school_name ?: ($request->preparatory_school_name ?: ($request->primary_school_name ?: ($request->previous_school_name ?: $existingApplication->previous_school_name))),
+                    'previous_school_address' => $request->previous_school_address ?: $existingApplication->previous_school_address,
+                    'grade_10_result' => $request->grade_10_result ?: $existingApplication->grade_10_result,
+                    'grade_12_result' => $request->grade_12_result ?: $existingApplication->grade_12_result,
+                    'has_disability' => $request->has_disability ?? $existingApplication->has_disability,
+                    'disability_description' => $request->disability_description ?: $existingApplication->disability_description,
+                ]);
+
+                return response()->json([
+                    'message' => 'Application updated successfully.',
+                    'application' => $this->formatApplicationResponse($existingApplication->load(['admissionPeriod', 'department', 'occupation', 'qualificationLevel', 'documents']))
+                ], 200);
+            }
+
             return response()->json([
-                'message' => 'You have already applied for this admission period.'
+                'message' => 'You have already submitted an application for this admission period.'
             ], 409);
         }
 
@@ -91,8 +126,23 @@ class ApplicationController extends Controller
                 'department_id' => $request->department_id,
                 'occupation_id' => $request->occupation_id,
                 'qualification_level_id' => $request->qualification_level_id,
-                'previous_school' => $request->previous_school_name,
-                'previous_school_name' => $request->previous_school_name,
+                'primary_school_name' => $request->primary_school_name,
+                'primary_school_start_year' => $request->primary_school_start_year,
+                'primary_school_end_year' => $request->primary_school_end_year,
+                'primary_school_woreda' => $request->primary_school_woreda,
+                'primary_school_kebele' => $request->primary_school_kebele,
+                'secondary_school_name' => $request->secondary_school_name,
+                'secondary_school_start_year' => $request->secondary_school_start_year,
+                'secondary_school_end_year' => $request->secondary_school_end_year,
+                'secondary_school_woreda' => $request->secondary_school_woreda,
+                'secondary_school_kebele' => $request->secondary_school_kebele,
+                'preparatory_school_name' => $request->preparatory_school_name,
+                'preparatory_school_start_year' => $request->preparatory_school_start_year,
+                'preparatory_school_end_year' => $request->preparatory_school_end_year,
+                'preparatory_school_woreda' => $request->preparatory_school_woreda,
+                'preparatory_school_kebele' => $request->preparatory_school_kebele,
+                'previous_school' => $request->secondary_school_name ?: ($request->preparatory_school_name ?: ($request->primary_school_name ?: ($request->previous_school_name ?: 'Not Specified'))),
+                'previous_school_name' => $request->secondary_school_name ?: ($request->preparatory_school_name ?: ($request->primary_school_name ?: $request->previous_school_name)),
                 'previous_school_address' => $request->previous_school_address,
                 'grade_10_result' => $request->grade_10_result,
                 'grade_12_result' => $request->grade_12_result,
@@ -153,8 +203,11 @@ class ApplicationController extends Controller
         }
 
         $data = $request->validated();
-        if (isset($data['previous_school_name'])) {
+        if (!empty($data['previous_school_name'])) {
             $data['previous_school'] = $data['previous_school_name'];
+        } else {
+            unset($data['previous_school_name']);
+            unset($data['previous_school']);
         }
 
         $application->update($data);
@@ -379,6 +432,21 @@ class ApplicationController extends Controller
             ] : null,
             'previous_school_name' => $application->previous_school_name,
             'previous_school_address' => $application->previous_school_address,
+            'primary_school_name' => $application->primary_school_name,
+            'primary_school_start_year' => $application->primary_school_start_year,
+            'primary_school_end_year' => $application->primary_school_end_year,
+            'primary_school_woreda' => $application->primary_school_woreda,
+            'primary_school_kebele' => $application->primary_school_kebele,
+            'secondary_school_name' => $application->secondary_school_name,
+            'secondary_school_start_year' => $application->secondary_school_start_year,
+            'secondary_school_end_year' => $application->secondary_school_end_year,
+            'secondary_school_woreda' => $application->secondary_school_woreda,
+            'secondary_school_kebele' => $application->secondary_school_kebele,
+            'preparatory_school_name' => $application->preparatory_school_name,
+            'preparatory_school_start_year' => $application->preparatory_school_start_year,
+            'preparatory_school_end_year' => $application->preparatory_school_end_year,
+            'preparatory_school_woreda' => $application->preparatory_school_woreda,
+            'preparatory_school_kebele' => $application->preparatory_school_kebele,
             'grade_10_result' => $application->grade_10_result,
             'grade_12_result' => $application->grade_12_result,
             'has_disability' => $application->has_disability,
