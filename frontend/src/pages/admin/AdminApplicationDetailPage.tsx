@@ -195,21 +195,21 @@ const AdminApplicationDetailPage: React.FC = () => {
           <button
             onClick={() => setModalType('approve')}
             disabled={actionLoading || application.status === 'approved'}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-emerald-500/20 transition disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-emerald-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
-            Approve & Matriculate
+            Approve &amp; Matriculate
           </button>
           <button
             onClick={() => setModalType('correction')}
-            disabled={actionLoading}
-            className="px-4 py-2 bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 text-xs font-bold rounded-xl border border-orange-500/30 transition disabled:opacity-50 cursor-pointer"
+            disabled={actionLoading || application.status === 'correction_required'}
+            className="px-4 py-2 bg-orange-500 hover:bg-orange-400 text-white text-xs font-bold rounded-xl shadow-md shadow-orange-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             Request Correction
           </button>
           <button
             onClick={() => setModalType('reject')}
             disabled={actionLoading || application.status === 'rejected'}
-            className="px-4 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold rounded-xl border border-rose-500/30 transition disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-md shadow-rose-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             Reject Dossier
           </button>
@@ -707,30 +707,77 @@ const AdminApplicationDetailPage: React.FC = () => {
       {modalType && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="vision-card rounded-3xl max-w-md w-full p-6 space-y-5 border border-white/10 shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0075ff] to-transparent" />
-            <h3 className="text-base font-black text-white">
-              {modalType === 'approve' && 'Confirm Official Admission & Matriculation'}
-              {modalType === 'reject' && 'Reject Admission Application'}
-              {modalType === 'correction' && 'Request Document / Info Correction'}
-            </h3>
-            <p className="text-xs text-slate-400">
-              {modalType === 'approve' && 'Approving will issue an official College Student ID number and generate their matriculation identity card.'}
-              {modalType === 'reject' && 'Please state the official reason for rejecting this admission application.'}
-              {modalType === 'correction' && 'Specify what information or documents the applicant must revise.'}
-            </p>
+            {/* Colored top accent bar based on action */}
+            <div className={`absolute top-0 inset-x-0 h-[3px] ${
+              modalType === 'approve' ? 'bg-emerald-500' :
+              modalType === 'reject' ? 'bg-rose-500' :
+              'bg-orange-500'
+            }`} />
+
+            <div className="flex items-start gap-3 pt-1">
+              {/* Icon */}
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                modalType === 'approve' ? 'bg-emerald-500/20 text-emerald-400' :
+                modalType === 'reject' ? 'bg-rose-500/20 text-rose-400' :
+                'bg-orange-500/20 text-orange-400'
+              }`}>
+                {modalType === 'approve' && (
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                )}
+                {modalType === 'reject' && (
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                )}
+                {modalType === 'correction' && (
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                )}
+              </div>
+              <div>
+                <h3 className="text-base font-black text-white">
+                  {modalType === 'approve' && 'Confirm Official Admission & Matriculation'}
+                  {modalType === 'reject' && 'Reject Admission Application'}
+                  {modalType === 'correction' && 'Request Document / Info Correction'}
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  {modalType === 'approve' && 'Approving will issue an official College Student ID number and generate their matriculation identity card.'}
+                  {modalType === 'reject' && 'State the official reason for rejection. The applicant will be notified.'}
+                  {modalType === 'correction' && 'Specify what information or documents the applicant must revise.'}
+                </p>
+              </div>
+            </div>
+
             <div>
               <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
                 {modalType === 'approve' ? 'Optional Registrar Remarks:' : 'Reason / Instructions (Required):'}
               </label>
               <textarea
-                rows={3}
+                rows={4}
                 value={modalNotes}
                 onChange={(e) => setModalNotes(e.target.value)}
-                placeholder="Enter remarks..."
-                className="w-full px-4 py-3 vision-input rounded-xl text-sm placeholder:text-slate-500 resize-none"
+                placeholder={
+                  modalType === 'reject'
+                    ? 'e.g. Incomplete academic certificates, failed eligibility criteria...'
+                    : modalType === 'correction'
+                    ? 'e.g. Grade 10 certificate is missing, photo is unclear...'
+                    : 'Optional notes for the registrar record...'
+                }
+                className={`w-full px-4 py-3 vision-input rounded-xl text-sm placeholder:text-slate-500 resize-none border ${
+                  modalType === 'reject' ? 'border-rose-500/40 focus:border-rose-500' :
+                  modalType === 'correction' ? 'border-orange-500/40 focus:border-orange-500' :
+                  'border-white/10'
+                }`}
               />
+              {modalType !== 'approve' && !modalNotes.trim() && (
+                <p className="text-[10px] text-rose-400 mt-1">A reason is required to proceed.</p>
+              )}
             </div>
-            <div className="flex justify-end space-x-2">
+
+            <div className="flex justify-end gap-2">
               <button
                 onClick={() => { setModalType(null); setModalNotes(''); }}
                 className="px-4 py-2 text-xs font-bold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition cursor-pointer"
@@ -744,13 +791,17 @@ const AdminApplicationDetailPage: React.FC = () => {
                   if (modalType === 'correction') handleStatusChange('correction_required', modalNotes);
                 }}
                 disabled={actionLoading || (modalType !== 'approve' && !modalNotes.trim())}
-                className={`px-4 py-2 text-white text-xs font-bold rounded-xl transition disabled:opacity-50 cursor-pointer ${
-                  modalType === 'approve' ? 'bg-emerald-600 hover:bg-emerald-700' :
-                  modalType === 'reject' ? 'bg-rose-600 hover:bg-rose-700' :
-                  'bg-orange-600 hover:bg-orange-700'
+                className={`px-5 py-2 text-white text-xs font-bold rounded-xl transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md ${
+                  modalType === 'approve' ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-900/40' :
+                  modalType === 'reject' ? 'bg-rose-600 hover:bg-rose-500 shadow-rose-900/40' :
+                  'bg-orange-600 hover:bg-orange-500 shadow-orange-900/40'
                 }`}
               >
-                {actionLoading ? 'Processing...' : 'Confirm Decision'}
+                {actionLoading ? 'Processing...' : (
+                  modalType === 'approve' ? 'Approve & Matriculate' :
+                  modalType === 'reject' ? 'Confirm Rejection' :
+                  'Send Correction Request'
+                )}
               </button>
             </div>
           </div>

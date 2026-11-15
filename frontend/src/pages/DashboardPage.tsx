@@ -30,6 +30,7 @@ const DashboardPage: React.FC = () => {
   const currentSection = () => {
     if (location.pathname === '/dashboard/application' || location.pathname.startsWith('/dashboard/applications/new')) return 'Application Form';
     if (location.pathname.includes('/profile')) return 'Profile';
+    if (location.pathname.includes('/id-card')) return 'My ID Card';
     if (location.pathname.includes('/applications')) return 'Applications';
     return 'Dashboard';
   };

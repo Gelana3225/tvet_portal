@@ -65,8 +65,8 @@ const AdminApplicationsPage: React.FC = () => {
     };
     const c = config[status] || config.draft;
     return (
-      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${c.bg}`}>
-        <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${c.dot}`}></span>
+      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold border ${c.bg}`}>
+        <span className={`w-1 h-1 rounded-full mr-1 shrink-0 ${c.dot}`}></span>
         {c.label}
       </span>
     );
@@ -177,58 +177,83 @@ const AdminApplicationsPage: React.FC = () => {
             No applications found matching your criteria.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-white/5 text-xs text-left">
-              <thead>
-                <tr className="border-b border-white/10 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                  <th className="px-6 py-3.5">Application #</th>
-                  <th className="px-6 py-3.5">Applicant</th>
-                  <th className="px-6 py-3.5">Program & Level</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5">Submission Date</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {applications.map((app) => (
-                  <tr key={app.id} className="hover:bg-white/[0.02] transition">
-                    <td className="px-6 py-4 whitespace-nowrap font-mono font-bold text-white">
+          <table className="w-full text-left" style={{ tableLayout: 'fixed' }}>
+            <colgroup>
+              <col style={{ width: '16%' }} />
+              <col style={{ width: '22%' }} />
+              <col style={{ width: '25%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '13%' }} />
+            </colgroup>
+            <thead>
+              <tr className="border-b border-white/10 bg-white/[0.02]">
+                <th className="px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">App #</th>
+                <th className="px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">Applicant</th>
+                <th className="px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">Program & Level</th>
+                <th className="px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">Status</th>
+                <th className="px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">Submitted</th>
+                <th className="px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-slate-400 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {applications.map((app) => (
+                <tr key={app.id} className="hover:bg-white/[0.02] transition group">
+                  {/* Application # */}
+                  <td className="px-3 py-3 align-middle">
+                    <span className="font-mono font-bold text-[10px] text-white block truncate">
                       {app.application_number}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="font-bold text-white">{app.applicant.full_name}</div>
-                      <div className="text-[11px] text-slate-400">{app.applicant.email}</div>
-                      {app.applicant.phone && (
-                        <div className="text-[11px] text-slate-400">{app.applicant.phone}</div>
+                    </span>
+                  </td>
+
+                  {/* Applicant */}
+                  <td className="px-3 py-3 align-middle">
+                    <div className="font-semibold text-white text-[11px] truncate">{app.applicant.full_name}</div>
+                    <div className="text-[9px] text-slate-400 truncate">{app.applicant.email}</div>
+                    {app.applicant.phone && (
+                      <div className="text-[9px] text-slate-500 font-mono">{app.applicant.phone}</div>
+                    )}
+                  </td>
+
+                  {/* Program & Level */}
+                  <td className="px-3 py-3 align-middle">
+                    <div className="font-medium text-white text-[11px] truncate">{app.department?.name || '-'}</div>
+                    <div className="text-[9px] text-slate-400 truncate">
+                      {app.occupation?.name}
+                      {app.qualification_level?.name && (
+                        <span className="ml-1 font-bold text-[#00d8d6]">· {app.qualification_level.name}</span>
                       )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="font-medium text-white">{app.department?.name || '-'}</div>
-                      <div className="text-[11px] text-slate-400">
-                        {app.occupation?.name} • <span className="font-semibold text-[#00d8d6]">{app.qualification_level?.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {getStatusBadge(app.status)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-slate-400 text-[11px]">
-                      {app.submitted_at
-                        ? new Date(app.submitted_at).toLocaleDateString()
-                        : 'Not submitted'}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right font-medium">
-                      <Link
-                        to={`/admin/applications/${app.id}`}
-                        className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-[#0075ff]/20 hover:bg-[#0075ff] text-[#0075ff] hover:text-white font-bold transition text-[11px] border border-[#0075ff]/30"
-                      >
-                        Review Dossier →
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                  </td>
+
+                  {/* Status */}
+                  <td className="px-3 py-3 align-middle">
+                    {getStatusBadge(app.status)}
+                  </td>
+
+                  {/* Submitted Date */}
+                  <td className="px-3 py-3 align-middle text-[10px] text-slate-400 font-mono">
+                    {app.submitted_at
+                      ? new Date(app.submitted_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' })
+                      : <span className="text-slate-600 italic">Not yet</span>}
+                  </td>
+
+                  {/* Action */}
+                  <td className="px-3 py-3 align-middle text-center">
+                    <Link
+                      to={`/admin/applications/${app.id}`}
+                      className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-[#0075ff] hover:bg-[#0060df] text-white font-bold text-[9px] shadow-sm shadow-blue-900/40 transition group-hover:shadow-blue-700/50 whitespace-nowrap"
+                    >
+                      Review
+                      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
     </div>

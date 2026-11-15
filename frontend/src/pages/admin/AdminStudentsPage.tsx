@@ -142,72 +142,84 @@ const AdminStudentsPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-white/10 text-slate-400 font-bold uppercase tracking-wider text-[10px] bg-white/[0.01]">
-                  <th className="py-3.5 px-4">Student ID</th>
-                  <th className="py-3.5 px-4">Candidate Full Name</th>
-                  <th className="py-3.5 px-4">Department & Trade</th>
-                  <th className="py-3.5 px-4">Qualification Level</th>
-                  <th className="py-3.5 px-4">Academic Year</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 text-right">ID Card Badge</th>
+          <table className="w-full text-left" style={{ tableLayout: 'fixed' }}>
+            <colgroup>
+              <col style={{ width: '17%' }} />
+              <col style={{ width: '22%' }} />
+              <col style={{ width: '25%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '11%' }} />
+            </colgroup>
+            <thead>
+              <tr className="border-b border-white/10 bg-white/[0.03]">
+                <th className="py-2.5 px-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">Student ID</th>
+                <th className="py-2.5 px-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">Full Name</th>
+                <th className="py-2.5 px-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">Trade · Dept · Year</th>
+                <th className="py-2.5 px-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">Level</th>
+                <th className="py-2.5 px-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">Status</th>
+                <th className="py-2.5 px-3 text-[9px] font-bold uppercase tracking-wider text-slate-400 text-center">ID Card</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {filteredStudents.map((s) => (
+                <tr key={s.id} className="hover:bg-white/[0.03] transition-colors group">
+
+                  {/* Student ID */}
+                  <td className="py-3 px-3 align-middle">
+                    <span className="font-mono font-bold text-[10px] text-[#00d8d6] bg-[#00d8d6]/10 px-2 py-0.5 rounded-md border border-[#00d8d6]/25 block truncate">
+                      {s.student_id}
+                    </span>
+                  </td>
+
+                  {/* Full Name + Email */}
+                  <td className="py-3 px-3 align-middle">
+                    <div className="font-semibold text-white text-[11px] leading-snug truncate">{s.full_name}</div>
+                    <div className="text-[9px] text-slate-500 truncate mt-0.5">{s.email}</div>
+                  </td>
+
+                  {/* Trade + Dept + Year — merged into one compact cell */}
+                  <td className="py-3 px-3 align-middle">
+                    <div className="text-white text-[11px] font-medium truncate">{s.occupation || '-'}</div>
+                    <div className="text-[9px] text-slate-500 truncate">{s.department || '-'}</div>
+                    <div className="text-[9px] text-slate-600 font-mono mt-0.5">{s.academic_year || '2026/2027'}</div>
+                  </td>
+
+                  {/* Qualification Level */}
+                  <td className="py-3 px-3 align-middle">
+                    <span className="inline-block text-[10px] font-bold text-amber-300 bg-amber-400/10 border border-amber-400/25 px-1.5 py-0.5 rounded whitespace-nowrap">
+                      {s.qualification_level || 'Level I'}
+                    </span>
+                  </td>
+
+                  {/* Status */}
+                  <td className="py-3 px-3 align-middle">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
+                      <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                      {s.status?.toUpperCase() || 'ACTIVE'}
+                    </span>
+                  </td>
+
+                  {/* Generate ID Card — icon button + text, fully visible */}
+                  <td className="py-3 px-3 align-middle text-center">
+                    <button
+                      type="button"
+                      title="Generate Student ID Card"
+                      onClick={() => setSelectedStudentForCard(s)}
+                      className="inline-flex flex-col items-center justify-center gap-0.5 w-full py-1.5 px-1 rounded-lg font-bold text-[9px] text-white bg-[#043324] hover:bg-emerald-700 border border-emerald-500 shadow-sm transition-all duration-150 cursor-pointer group-hover:border-emerald-400 active:scale-95"
+                    >
+                      <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                        <rect x="2" y="5" width="20" height="14" rx="2" strokeLinecap="round" strokeLinejoin="round" />
+                        <circle cx="8.5" cy="12" r="2" strokeLinecap="round" strokeLinejoin="round" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 9h5M13.5 12h5M13.5 15h3" />
+                      </svg>
+                      <span className="leading-none">ID Card</span>
+                    </button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {filteredStudents.map((s) => (
-                  <tr key={s.id} className="hover:bg-white/[0.02] transition">
-                    <td className="py-4 px-4">
-                      <span className="font-mono font-bold text-[#00d8d6] bg-[#0075ff]/15 px-2.5 py-1 rounded-lg border border-[#0075ff]/30 text-xs">
-                        {s.student_id}
-                      </span>
-                    </td>
-
-                    <td className="py-4 px-4">
-                      <div className="font-bold text-white">{s.full_name}</div>
-                      <div className="text-[11px] text-slate-400">{s.email}</div>
-                    </td>
-
-                    <td className="py-4 px-4">
-                      <div className="text-white font-medium">{s.occupation || '-'}</div>
-                      <div className="text-[11px] text-slate-500">{s.department || '-'}</div>
-                    </td>
-
-                    <td className="py-4 px-4">
-                      <span className="text-slate-300 font-medium">
-                        {s.qualification_level || 'Level IV'}
-                      </span>
-                    </td>
-
-                    <td className="py-4 px-4 font-mono text-slate-400">
-                      {s.academic_year || '2026/2027'}
-                    </td>
-
-                    <td className="py-4 px-4">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span>
-                        {s.status?.toUpperCase() || 'ACTIVE'}
-                      </span>
-                    </td>
-
-                    <td className="py-4 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedStudentForCard(s)}
-                        className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 hover:text-white font-bold transition text-xs border border-emerald-500/30 cursor-pointer shadow-sm"
-                      >
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
-                        </svg>
-                        <span>Generate ID Card</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
 
