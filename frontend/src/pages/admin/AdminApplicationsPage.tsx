@@ -1,17 +1,29 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { adminApi, referenceApi } from '../../services/api';
 
 const AdminApplicationsPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
+  const initialStatus = searchParams.get('status') || 'all';
+
   const [applications, setApplications] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   
   // Filters
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [search, setSearch] = useState(initialSearch);
+  const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [departmentFilter, setDepartmentFilter] = useState('');
+
+  useEffect(() => {
+    const paramSearch = searchParams.get('search') || '';
+    const paramStatus = searchParams.get('status') || 'all';
+    setSearch(paramSearch);
+    setStatusFilter(paramStatus);
+    loadApplications(paramSearch, paramStatus, departmentFilter);
+  }, [searchParams]);
 
   useEffect(() => {
     loadDepartments();
@@ -30,14 +42,18 @@ const AdminApplicationsPage: React.FC = () => {
     }
   };
 
-  const loadApplications = async () => {
+  const loadApplications = async (
+    searchVal = search,
+    statusVal = statusFilter,
+    deptVal = departmentFilter
+  ) => {
     try {
       setLoading(true);
       setError('');
       const params: any = {};
-      if (statusFilter && statusFilter !== 'all') params.status = statusFilter;
-      if (departmentFilter) params.department_id = departmentFilter;
-      if (search.trim()) params.search = search.trim();
+      if (statusVal && statusVal !== 'all') params.status = statusVal;
+      if (deptVal) params.department_id = deptVal;
+      if (searchVal.trim()) params.search = searchVal.trim();
 
       const data = await adminApi.getApplications(params);
       setApplications(data.applications || []);
@@ -160,7 +176,7 @@ const AdminApplicationsPage: React.FC = () => {
             Showing {applications.length} application{applications.length !== 1 ? 's' : ''}
           </span>
           <button
-            onClick={loadApplications}
+            onClick={() => loadApplications()}
             className="text-xs text-[#0075ff] hover:text-[#00d8d6] font-bold transition flex items-center space-x-1"
           >
             <span>↻ Refresh Pipeline</span>

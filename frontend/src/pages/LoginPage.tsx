@@ -30,7 +30,7 @@ const LoginPage: React.FC = () => {
     setLoading(true);
 
     try {
-      const userData = await login(email, password);
+      const userData = await login(email, password, rememberMe);
       const userObj = (userData as any)?.user || userData;
       const role = userObj?.role;
 
@@ -201,7 +201,7 @@ const LoginPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Remember Me */}
+            {/* Remember Me & Forgot Password */}
             <div className="flex items-center justify-between pt-1 text-xs">
               <label className="flex items-center space-x-2 cursor-pointer select-none">
                 <input
@@ -212,6 +212,13 @@ const LoginPage: React.FC = () => {
                 />
                 <span className="text-slate-300">Remember this device</span>
               </label>
+
+              <Link
+                to="/forgot-password"
+                className="font-semibold text-[#0075ff] hover:text-[#00d8d6] transition"
+              >
+                Forgot password?
+              </Link>
             </div>
 
             {/* Submit Button */}

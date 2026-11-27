@@ -75,6 +75,12 @@ class Application extends Model
         });
 
         static::saving(function ($application) {
+            if (is_null($application->has_disability)) {
+                $application->has_disability = false;
+            }
+            if (is_null($application->declaration_accepted)) {
+                $application->declaration_accepted = false;
+            }
             if (empty($application->previous_school)) {
                 $application->previous_school = $application->secondary_school_name
                     ?: ($application->preparatory_school_name

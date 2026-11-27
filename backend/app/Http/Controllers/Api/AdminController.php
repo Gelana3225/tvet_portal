@@ -38,7 +38,8 @@ class AdminController extends Controller
     {
         $this->authorizeStaff($request);
 
-        $totalApplications = Application::count();
+        // Exclude rejected applications from Admin Dashboard overview metrics and queue
+        $totalApplications = Application::where('current_status', '!=', 'rejected')->count();
         $submittedCount = Application::where('current_status', 'submitted')->count();
         $underReviewCount = Application::where('current_status', 'under_review')->count();
         $approvedCount = Application::where('current_status', 'approved')->count();
@@ -48,15 +49,22 @@ class AdminController extends Controller
 
         $totalStudents = Student::count();
         $totalUsers = User::count();
-        $totalApplicants = User::whereHas('role', function($q) {
+        $totalApplicants = User::whereHas('role', function ($q) {
             $q->where('name', 'applicant');
+        })->where(function ($q) {
+            $q->whereDoesntHave('applications')
+              ->orWhereHas('applications', fn($aq) => $aq->where('current_status', '!=', 'rejected'));
         })->count();
 
-        $activePeriod = AdmissionPeriod::where('status', 'open')->first();
+        $activePeriod = AdmissionPeriod::where('status', 'open')
+            ->orderBy('opening_date', 'desc')
+            ->first();
 
         // Real Department Capacity & Quotas
         $departmentsData = Department::where('is_active', true)->get()->map(function($dept) {
-            $appsCount = Application::where('department_id', $dept->id)->count();
+            $appsCount = Application::where('department_id', $dept->id)
+                ->where('current_status', '!=', 'rejected')
+                ->count();
             $admittedCount = Application::where('department_id', $dept->id)->where('current_status', 'approved')->count();
             $inReviewCount = Application::where('department_id', $dept->id)->whereIn('current_status', ['submitted', 'under_review'])->count();
             // Default baseline capacity of 100 seats per TVET department (Total college capacity: 500)
@@ -72,13 +80,13 @@ class AdminController extends Controller
                 'in_review_count' => $inReviewCount,
                 'fulfillment_percent' => $fulfillment,
             ];
-        });
+        })->values();
 
         $totalCapacity = $departmentsData->sum('capacity') ?: 500;
         $overallFulfillment = $totalCapacity > 0 ? round(($approvedCount / $totalCapacity) * 100, 1) : 0;
         $admissionRate = $totalApplications > 0 ? round(($approvedCount / $totalApplications) * 100, 1) : 0;
 
-        // Real Monthly Intake Trend (Last 6 months)
+        // Real Monthly Intake Trend (Last 6 months, excluding rejected applications)
         $monthlyTrend = [];
         $now = now();
         for ($i = 5; $i >= 0; $i--) {
@@ -86,7 +94,10 @@ class AdminController extends Controller
             $m = (int) $date->format('n');
             $y = (int) $date->format('Y');
             $mName = $date->format('M');
-            $appCount = Application::whereYear('created_at', $y)->whereMonth('created_at', $m)->count();
+            $appCount = Application::whereYear('created_at', $y)
+                ->whereMonth('created_at', $m)
+                ->where('current_status', '!=', 'rejected')
+                ->count();
             $admitted = Application::whereYear('created_at', $y)->whereMonth('created_at', $m)->where('current_status', 'approved')->count();
             $monthlyTrend[] = [
                 'month' => $mName,
@@ -96,31 +107,58 @@ class AdminController extends Controller
             ];
         }
 
-        // Qualification Levels Breakdown
+        // Qualification Levels Breakdown (excluding rejected)
         $levelsData = QualificationLevel::all()->map(function($lvl) {
             return [
                 'id' => $lvl->id,
                 'name' => $lvl->name,
                 'code' => $lvl->code,
-                'count' => Application::where('qualification_level_id', $lvl->id)->count(),
+                'count' => Application::where('qualification_level_id', $lvl->id)
+                    ->where('current_status', '!=', 'rejected')
+                    ->count(),
             ];
         });
 
-        // Gender Distribution
-        $maleCount = ApplicantProfile::where('gender', 'male')->count();
-        $femaleCount = ApplicantProfile::where('gender', 'female')->count();
+        // Gender Distribution (excluding rejected-only applicants)
+        $maleCount = ApplicantProfile::where('gender', 'male')
+            ->where(function ($q) {
+                $q->whereDoesntHave('user.applications')
+                  ->orWhereHas('user.applications', fn($aq) => $aq->where('current_status', '!=', 'rejected'));
+            })
+            ->count();
+        $femaleCount = ApplicantProfile::where('gender', 'female')
+            ->where(function ($q) {
+                $q->whereDoesntHave('user.applications')
+                  ->orWhereHas('user.applications', fn($aq) => $aq->where('current_status', '!=', 'rejected'));
+            })
+            ->count();
 
-        $recentApplications = Application::with(['user.applicantProfile', 'department', 'occupation', 'qualificationLevel'])
+        $recentApplications = Application::with(['user.applicantProfile', 'department', 'occupation', 'qualificationLevel', 'documents'])
+            ->where('current_status', '!=', 'rejected')
             ->orderBy('created_at', 'desc')
             ->limit(6)
             ->get()
             ->map(function ($app) {
-                $name = $app->user && $app->user->applicantProfile 
-                    ? $app->user->applicantProfile->full_name 
-                    : ($app->user ? $app->user->email : 'Unknown');
-                $photo = $app->user && $app->user->applicantProfile 
-                    ? $app->user->applicantProfile->passport_photo_url 
-                    : null;
+                $profile = $app->user ? $app->user->applicantProfile : null;
+                $name = $profile && $profile->full_name
+                    ? $profile->full_name
+                    : ($app->user ? ($app->user->name ?: $app->user->email) : 'Unknown');
+
+                $photoPath = $profile ? ($profile->profile_photo_path ?: $profile->photo_path) : null;
+                if (!$photoPath && $app->documents) {
+                    $photoDoc = $app->documents->first(function ($doc) {
+                        if ($doc->document_type !== 'photo' || empty($doc->file_path)) {
+                            return false;
+                        }
+                        $ext = strtolower(pathinfo($doc->file_path, PATHINFO_EXTENSION));
+                        return in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+                    });
+                    if ($photoDoc) {
+                        $photoPath = $photoDoc->file_path;
+                    }
+                }
+                $photo = $photoPath ? url(Storage::url($photoPath)) : null;
+
                 return [
                     'id' => $app->id,
                     'application_number' => $app->application_number,
@@ -131,6 +169,7 @@ class AdminController extends Controller
                     'occupation' => $app->occupation ? $app->occupation->name : '-',
                     'level' => $app->qualificationLevel ? $app->qualificationLevel->name : 'Level I',
                     'status' => $app->current_status,
+                    'documents_count' => $app->documents ? $app->documents->count() : 0,
                     'submitted_at' => $app->submitted_at,
                     'created_at' => $app->created_at,
                 ];

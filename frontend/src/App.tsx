@@ -5,10 +5,12 @@ import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import RegisterPage from './pages/RegisterPage';
 import LoginPage from './pages/LoginPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
+import VerifyEmailPage from './pages/VerifyEmailPage';
 import DashboardPage from './pages/DashboardPage';
 import StudentDashboardHomePage from './pages/StudentDashboardHomePage';
 import ProfilePage from './pages/ProfilePage';
-import ApplicationsPage from './pages/ApplicationsPage';
 import ApplicationDetailPage from './pages/ApplicationDetailPage';
 import StudentApplicationPortal from './pages/StudentApplicationPortal';
 import AdminLayout from './pages/admin/AdminLayout';
@@ -28,6 +30,9 @@ function App() {
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
           
           {/* Applicant Portal Routes */}
           <Route
@@ -41,7 +46,8 @@ function App() {
             <Route index element={<StudentDashboardHomePage />} />
             <Route path="application" element={<StudentApplicationPortal />} />
             <Route path="profile" element={<ProfilePage />} />
-            <Route path="applications" element={<ApplicationsPage />} />
+            <Route path="security" element={<ProfilePage defaultTab="security" />} />
+            <Route path="applications" element={<Navigate to="/dashboard/application" replace />} />
             <Route path="applications/new" element={<StudentApplicationPortal />} />
             <Route path="applications/:id" element={<StudentApplicationPortal />} />
             <Route path="applications/legacy/:id" element={<ApplicationDetailPage />} />

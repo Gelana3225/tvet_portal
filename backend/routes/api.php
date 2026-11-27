@@ -24,6 +24,9 @@ Route::get('/health', function () {
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+    Route::post('/email/verify-token', [AuthController::class, 'verifyEmailByToken']);
 });
 
 // Public reference data
@@ -41,10 +44,19 @@ Route::prefix('reference')->group(function () {
 
 // Protected routes (require authentication)
 Route::middleware(['auth:sanctum'])->group(function () {
-    // Auth routes
+    // Auth & Security routes
     Route::prefix('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/user', [AuthController::class, 'user']);
+        Route::post('/change-password', [AuthController::class, 'changePassword']);
+        Route::post('/email/send-verification', [AuthController::class, 'sendEmailVerification']);
+        Route::post('/email/verify', [AuthController::class, 'verifyEmail']);
+        Route::post('/phone/send-verification', [AuthController::class, 'sendPhoneVerification']);
+        Route::post('/phone/verify', [AuthController::class, 'verifyPhone']);
+        Route::get('/login-history', [AuthController::class, 'loginHistory']);
+        Route::get('/sessions', [AuthController::class, 'sessions']);
+        Route::delete('/sessions/{tokenId}', [AuthController::class, 'revokeSession']);
+        Route::post('/sessions/revoke-others', [AuthController::class, 'revokeOtherSessions']);
     });
     
     // Applicant profile routes

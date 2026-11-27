@@ -11,6 +11,7 @@ use App\Models\ApplicationStatusHistory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class ApplicationController extends Controller
@@ -146,7 +147,7 @@ class ApplicationController extends Controller
                 'previous_school_address' => $request->previous_school_address,
                 'grade_10_result' => $request->grade_10_result,
                 'grade_12_result' => $request->grade_12_result,
-                'has_disability' => $request->has_disability,
+                'has_disability' => $request->boolean('has_disability', false),
                 'disability_description' => $request->disability_description,
                 'current_status' => 'draft',
                 'status' => 'draft',
@@ -172,6 +173,10 @@ class ApplicationController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('Failed to create application: ' . $e->getMessage(), [
+                'user_id' => $user->id,
+                'exception' => $e,
+            ]);
             return response()->json([
                 'message' => 'Failed to create application.',
                 'error' => $e->getMessage()
@@ -203,6 +208,9 @@ class ApplicationController extends Controller
         }
 
         $data = $request->validated();
+        if (array_key_exists('has_disability', $data) && is_null($data['has_disability'])) {
+            unset($data['has_disability']);
+        }
         if (!empty($data['previous_school_name'])) {
             $data['previous_school'] = $data['previous_school_name'];
         } else {
@@ -223,13 +231,22 @@ class ApplicationController extends Controller
      */
     public function uploadDocument(Request $request, $id): JsonResponse
     {
+        $isPhoto = $request->input('document_type') === 'photo';
+        $fileRules = $isPhoto
+            ? ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048', 'dimensions:min_width=200,min_height=200']
+            : ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'];
+
         $request->validate([
             'document_type' => ['required', 'string', 'in:transcript,certificate,id_card,birth_certificate,photo,other'],
-            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'], // 2MB max
+            'file' => $fileRules,
             'description' => ['nullable', 'string', 'max:255'],
         ], [
             'file.max' => 'The selected file exceeds the maximum allowed size of 2 MB (2,048 KB). Please minimize or compress your file and re-upload.',
-            'file.mimes' => 'Only PDF, JPG, JPEG, and PNG files are accepted.',
+            'file.mimes' => $isPhoto
+                ? 'Passport photo must be a JPG, JPEG, or PNG image.'
+                : 'Only PDF, JPG, JPEG, and PNG files are accepted.',
+            'file.image' => 'Passport photo must be an image file.',
+            'file.dimensions' => 'Passport photo must be at least 200x200 pixels.',
             'file.required' => 'No file received or file exceeded the upload limit. Please minimize your file and try again.',
         ]);
 

@@ -45,11 +45,17 @@ api.interceptors.response.use(
     // Don't redirect on public routes
     const isPublicRoute = window.location.pathname === '/login' 
       || window.location.pathname === '/register' 
+      || window.location.pathname === '/forgot-password'
+      || window.location.pathname === '/reset-password'
+      || window.location.pathname === '/verify-email'
       || window.location.pathname === '/';
     
-    if (error.response?.status === 401 && !isPublicRoute) {
-      // Unauthorized - redirect to login only if not on public page
-      window.location.href = '/login';
+    if (error.response?.status === 401) {
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('auth_user');
+      if (!isPublicRoute) {
+        window.location.href = '/login';
+      }
     }
     
     if (error.response?.status === 419) {

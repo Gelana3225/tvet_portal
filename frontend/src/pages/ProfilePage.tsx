@@ -1,18 +1,50 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { profileApi, applicationApi } from '../services/api';
+import { useAuth } from '../contexts/AuthContext';
 import { resolvePhotoUrl } from '../components/StudentIDCardModal';
+import AccountSecurityPanel from '../components/AccountSecurityPanel';
+import ProfilePictureManager from '../components/ProfilePictureManager';
 
 const inputCls = "w-full px-4 py-3 vision-input rounded-xl text-sm placeholder:text-slate-500 font-medium";
 const labelCls = "block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5";
 const sectionTitleCls = "text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center space-x-2";
 
-const ProfilePage: React.FC = () => {
+interface ProfilePageProps {
+  defaultTab?: 'profile' | 'security';
+}
+
+const ProfilePage: React.FC<ProfilePageProps> = ({ defaultTab = 'profile' }) => {
+  const { user, checkAuth } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<'profile' | 'security'>(
+    searchParams.get('tab') === 'security' || location.pathname.includes('/security')
+      ? 'security'
+      : defaultTab
+  );
+
+  useEffect(() => {
+    if (location.pathname.includes('/security') || searchParams.get('tab') === 'security') {
+      setActiveTab('security');
+    } else if (location.pathname === '/dashboard/profile' && searchParams.get('tab') !== 'security') {
+      setActiveTab(defaultTab);
+    }
+  }, [location.pathname, searchParams, defaultTab]);
+
+  const handleSwitchTab = (tab: 'profile' | 'security') => {
+    setActiveTab(tab);
+    navigate(tab === 'security' ? '/dashboard/security' : '/dashboard/profile');
+  };
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [isApproved, setIsApproved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
+  const [showPhotoManager, setShowPhotoManager] = useState(false);
+  const [photoError, setPhotoError] = useState('');
   const [formData, setFormData] = useState({
     first_name: '',
     father_name: '',
@@ -117,30 +149,30 @@ const ProfilePage: React.FC = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 2 * 1024 * 1024) {
-      setError('Photo exceeds maximum allowed size of 2MB.');
-      e.target.value = '';
-      return;
-    }
-
+  const handlePhotoUpload = async (file: File) => {
     try {
       setPhotoUploading(true);
+      setPhotoError('');
       setError('');
       setSuccess('');
       const res = await profileApi.uploadPhoto(file);
       if (res?.profile) {
         setProfile(res.profile);
       }
+      await checkAuth().catch(() => {});
       setSuccess('Profile photo updated successfully!');
+      setShowPhotoManager(false);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to upload photo.');
+      const msg =
+        err.response?.data?.errors
+          ? Object.values(err.response.data.errors).flat().join(' ')
+          : err.response?.data?.message;
+      const finalMsg = msg || 'Failed to upload photo.';
+      setPhotoError(finalMsg);
+      setError(finalMsg);
+      throw err;
     } finally {
       setPhotoUploading(false);
-      e.target.value = '';
     }
   };
 
@@ -151,6 +183,53 @@ const ProfilePage: React.FC = () => {
           <div className="w-10 h-10 border-2 border-[#0075ff] border-t-transparent rounded-full animate-spin" />
           <span className="text-slate-400 text-sm">Loading profile...</span>
         </div>
+      </div>
+    );
+  }
+
+  const tabSwitcher = (
+    <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-white/[0.04] border border-white/10 w-fit">
+      <button
+        type="button"
+        onClick={() => handleSwitchTab('profile')}
+        className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+          activeTab === 'profile'
+            ? 'bg-[#0075ff] text-white shadow-md shadow-blue-500/25 force-white'
+            : 'text-slate-400 hover:text-white'
+        }`}
+      >
+        Personal Profile
+      </button>
+      <button
+        type="button"
+        onClick={() => handleSwitchTab('security')}
+        className={`px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center space-x-2 ${
+          activeTab === 'security'
+            ? 'bg-[#0075ff] text-white shadow-md shadow-blue-500/25 force-white'
+            : 'text-slate-400 hover:text-white'
+        }`}
+      >
+        <span>Account & Security</span>
+        {user && !user.email_verified && (
+          <span className="w-2 h-2 rounded-full bg-amber-400" title="Email not verified"></span>
+        )}
+      </button>
+    </div>
+  );
+
+  if (activeTab === 'security') {
+    return (
+      <div className="p-4 sm:p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold text-white">Account & Security</h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Verify contact details, update your password, review login history, and manage active sessions
+            </p>
+          </div>
+          {tabSwitcher}
+        </div>
+        <AccountSecurityPanel profilePhone={formData.phone || profile?.phone} />
       </div>
     );
   }
@@ -166,6 +245,8 @@ const ProfilePage: React.FC = () => {
 
     return (
       <div className="p-4 sm:p-6 space-y-6">
+        {tabSwitcher}
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -209,25 +290,47 @@ const ProfilePage: React.FC = () => {
         )}
 
         {/* Avatar + Name card */}
-        <div className="vision-card-glow rounded-3xl p-6 relative overflow-hidden">
+        <div className="vision-card-glow rounded-3xl p-6 relative overflow-hidden space-y-5">
           <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0075ff] to-transparent" />
-          <div className="flex items-center space-x-5">
-            {resolvePhotoUrl(profile.photo_url || profile.profile_photo_path) ? (
-              <img
-                src={resolvePhotoUrl(profile.photo_url || profile.profile_photo_path)!}
-                alt={profile.full_name || 'Profile Photograph'}
-                className="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-500 shadow-lg shadow-emerald-500/20 shrink-0"
-              />
-            ) : (
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0075ff] via-[#102a71] to-[#7551ff] flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-blue-500/30 shrink-0">
-                {profile.first_name?.charAt(0)?.toUpperCase() || '?'}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center space-x-5">
+              {resolvePhotoUrl(profile.photo_url || profile.profile_photo_path) ? (
+                <img
+                  src={resolvePhotoUrl(profile.photo_url || profile.profile_photo_path)!}
+                  alt={profile.full_name || 'Profile Photograph'}
+                  className="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-500 shadow-lg shadow-emerald-500/20 shrink-0"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0075ff] via-[#102a71] to-[#7551ff] flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-blue-500/30 shrink-0">
+                  {profile.first_name?.charAt(0)?.toUpperCase() || '?'}
+                </div>
+              )}
+              <div>
+                <h3 className="text-xl font-black text-white">{profile.full_name || `${profile.first_name} ${profile.father_name}`}</h3>
+                <p className="text-sm text-slate-400 mt-0.5 capitalize">{profile.gender} • {profile.nationality}</p>
               </div>
-            )}
-            <div>
-              <h3 className="text-xl font-black text-white">{profile.full_name || `${profile.first_name} ${profile.father_name}`}</h3>
-              <p className="text-sm text-slate-400 mt-0.5 capitalize">{profile.gender} • {profile.nationality}</p>
             </div>
+
+            {!isApproved && (
+              <button
+                type="button"
+                onClick={() => setShowPhotoManager((prev) => !prev)}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition shrink-0"
+              >
+                {showPhotoManager ? 'Hide Picture Manager' : 'Manage Profile Picture'}
+              </button>
+            )}
           </div>
+
+          {!isApproved && showPhotoManager && (
+            <ProfilePictureManager
+              currentPhotoUrl={resolvePhotoUrl(profile.photo_url || profile.profile_photo_path)}
+              uploading={photoUploading}
+              locked={isApproved}
+              externalError={photoError}
+              onUpload={handlePhotoUpload}
+            />
+          )}
         </div>
 
         {/* Personal Info */}
@@ -305,6 +408,7 @@ const ProfilePage: React.FC = () => {
 
   return (
     <div className="p-4 sm:p-6 space-y-6">
+      {tabSwitcher}
       <div>
         <h2 className="text-xl font-bold text-white">{profile ? 'Edit Profile' : 'Complete Your Profile'}</h2>
         <p className="text-xs text-slate-400 mt-0.5">
@@ -321,41 +425,13 @@ const ProfilePage: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Profile Photograph */}
-        <div className="vision-card rounded-3xl p-6">
-          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0075ff] to-transparent rounded-t-3xl" />
-          <div className={sectionTitleCls}>
-            <div className="w-5 h-5 rounded-md bg-[#0075ff]/20 flex items-center justify-center">
-              <svg className="w-3 h-3 text-[#0075ff]" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" /></svg>
-            </div>
-            <span>Profile Photograph</span>
-          </div>
-          <div className="flex flex-col sm:flex-row items-center gap-4">
-            {resolvePhotoUrl(profile?.photo_url || profile?.profile_photo_path) ? (
-              <img
-                src={resolvePhotoUrl(profile?.photo_url || profile?.profile_photo_path)!}
-                alt="Profile Preview"
-                className="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-500 shadow-lg shrink-0"
-              />
-            ) : (
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0075ff] via-[#102a71] to-[#7551ff] flex items-center justify-center text-white text-2xl font-black shrink-0">
-                {formData.first_name?.charAt(0)?.toUpperCase() || '?'}
-              </div>
-            )}
-            <div>
-              <label className="cursor-pointer inline-flex items-center space-x-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl border border-white/10 transition">
-                <span>{photoUploading ? 'Uploading...' : profile?.photo_url ? 'Replace Photo' : 'Upload Photo'}</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/jpg"
-                  disabled={photoUploading}
-                  onChange={handlePhotoUpload}
-                  className="hidden"
-                />
-              </label>
-              <p className="text-[11px] text-slate-400 mt-1">Accepted formats: JPG, PNG (Max 2MB)</p>
-            </div>
-          </div>
-        </div>
+        <ProfilePictureManager
+          currentPhotoUrl={resolvePhotoUrl(profile?.photo_url || profile?.profile_photo_path)}
+          uploading={photoUploading}
+          locked={isApproved}
+          externalError={photoError}
+          onUpload={handlePhotoUpload}
+        />
 
         {/* Personal Information */}
         <div className="vision-card rounded-3xl p-6">

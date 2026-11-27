@@ -9,6 +9,14 @@ const AdminLayout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [headerSearch, setHeaderSearch] = useState('');
+
+  const handleHeaderSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      const q = headerSearch.trim();
+      navigate(q ? `/admin/applications?search=${encodeURIComponent(q)}` : '/admin/applications');
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -29,6 +37,7 @@ const AdminLayout: React.FC = () => {
 
   const currentSection = () => {
     if (location.pathname.includes('/applications')) return 'Applications';
+    if (location.pathname.includes('/students')) return 'Admitted Students & IDs';
     if (location.pathname.includes('/admission-periods')) return 'Admission Periods';
     return 'Dashboard';
   };
@@ -183,7 +192,10 @@ const AdminLayout: React.FC = () => {
               <div className="relative hidden sm:block">
                 <input
                   type="text"
-                  placeholder="Type here..."
+                  value={headerSearch}
+                  onChange={(e) => setHeaderSearch(e.target.value)}
+                  onKeyDown={handleHeaderSearch}
+                  placeholder="Search candidates..."
                   className="vision-input text-xs rounded-xl pl-9 pr-4 py-2 w-44 lg:w-56 focus:w-64 transition-all"
                 />
                 <svg
@@ -201,14 +213,14 @@ const AdminLayout: React.FC = () => {
 
               {/* User Profile Pill */}
               <div className="hidden sm:flex items-center space-x-2 pl-3 border-l border-white/10">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0075ff] to-[#7551ff] text-white font-bold flex items-center justify-center text-xs shadow-md shadow-blue-500/20">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0075ff] to-[#7551ff] text-white font-bold flex items-center justify-center text-xs shadow-md shadow-blue-500/20 force-white">
                   {user?.email?.charAt(0).toUpperCase() || 'A'}
                 </div>
                 <div className="text-right">
-                  <div className="text-xs font-bold text-white max-w-[130px] truncate">
+                  <div className="text-xs font-bold text-white max-w-[145px] truncate">
                     {user?.email}
                   </div>
-                  <div className="text-[10px] font-semibold text-cyan-400 uppercase tracking-wider">
+                  <div className="text-[10px] font-semibold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">
                     {user?.role === 'admin' ? 'Administrator' : 'Registrar'}
                   </div>
                 </div>
@@ -232,7 +244,7 @@ const AdminLayout: React.FC = () => {
           <Outlet />
         </main>
 
-        {/* Dark Footer */}
+        {/* Footer */}
         <footer className="px-4 sm:px-8 py-5 text-center text-xs text-slate-500">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-white/5 pt-4">
             <div>
@@ -240,7 +252,7 @@ const AdminLayout: React.FC = () => {
             </div>
             <div className="flex items-center space-x-2 text-[11px] text-slate-400">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>Vision UI Architecture Active</span>
+              <span>Admissions System Active</span>
             </div>
           </div>
         </footer>

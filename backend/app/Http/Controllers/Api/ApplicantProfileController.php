@@ -62,6 +62,13 @@ class ApplicantProfileController extends Controller
 
         $profile = ApplicantProfile::create($data);
 
+        if (!empty($data['phone_number']) && $user->phone !== $data['phone_number']) {
+            $user->forceFill([
+                'phone' => $data['phone_number'],
+                'phone_verified_at' => null,
+            ])->save();
+        }
+
         return response()->json([
             'message' => 'Profile created successfully.',
             'profile' => $this->formatProfileResponse($profile)
@@ -83,7 +90,7 @@ class ApplicantProfileController extends Controller
         }
 
         // Prevent modification if student's application has been approved by admin
-        if ($user->applications()->where('status', 'approved')->exists()) {
+        if ($user->applications()->where('current_status', 'approved')->exists()) {
             return response()->json([
                 'message' => 'Profile cannot be edited after official admission approval. Please contact the Registrar Office for modifications.'
             ], 403);
@@ -106,6 +113,13 @@ class ApplicantProfileController extends Controller
 
         $profile->update($data);
 
+        if (array_key_exists('phone_number', $data) && $user->phone !== $data['phone_number']) {
+            $user->forceFill([
+                'phone' => $data['phone_number'],
+                'phone_verified_at' => null,
+            ])->save();
+        }
+
         return response()->json([
             'message' => 'Profile updated successfully.',
             'profile' => $this->formatProfileResponse($profile)
@@ -118,12 +132,13 @@ class ApplicantProfileController extends Controller
     public function uploadPhoto(Request $request): JsonResponse
     {
         $request->validate([
-            'photo' => ['required', 'image', 'mimes:jpeg,jpg,png', 'max:2048'],
+            'photo' => ['required', 'image', 'mimes:jpeg,jpg,png', 'max:2048', 'dimensions:min_width=200,min_height=200'],
         ], [
             'photo.required' => 'Please select a photo file to upload.',
             'photo.image' => 'The file must be an image.',
             'photo.mimes' => 'Only JPG, JPEG, and PNG images are allowed.',
             'photo.max' => 'The photo must not exceed 2MB.',
+            'photo.dimensions' => 'The photo resolution is too low. Please upload a clear photo at least 200x200 pixels.',
         ]);
 
         $user = $request->user();

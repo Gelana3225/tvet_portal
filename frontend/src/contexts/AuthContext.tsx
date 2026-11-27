@@ -5,18 +5,25 @@ export interface User {
   id: number;
   email: string;
   name?: string;
+  email_verified?: boolean;
+  email_verified_at?: string | null;
+  phone?: string | null;
+  phone_verified?: boolean;
+  phone_verified_at?: string | null;
   role: string;
   is_active: boolean;
   photo_url?: string | null;
+  last_login_at?: string | null;
 }
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<User>;
+  login: (email: string, password: string, remember?: boolean) => Promise<User>;
   register: (email: string, password: string, passwordConfirmation: string) => Promise<User>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
+  updateAuthUser: (updated: User) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -97,7 +104,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, remember = true) => {
     try {
       // Opportunistic CSRF fetch (non-blocking)
       getCsrfToken().catch(() => {});
@@ -105,6 +112,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const response = await api.post('/auth/login', {
         email,
         password,
+        remember,
       });
 
       if (response.data?.token) {
@@ -125,6 +133,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const updateAuthUser = (updated: User) => {
+    localStorage.setItem('auth_user', JSON.stringify(updated));
+    setUser(updated);
+  };
+
   const logout = async () => {
     try {
       await api.post('/auth/logout');
@@ -138,7 +151,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, checkAuth }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, checkAuth, updateAuthUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -4,12 +4,14 @@ import { adminApi } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import CollegeLogo from '../../components/CollegeLogo';
+import { resolvePhotoUrl } from '../../components/StudentIDCardModal';
 
 const AdminDashboardPage: React.FC = () => {
   const { user } = useAuth();
   const { isDark } = useTheme();
   const [stats, setStats] = useState<any>(null);
   const [recentApplications, setRecentApplications] = useState<any[]>([]);
+  const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -69,17 +71,17 @@ const AdminDashboardPage: React.FC = () => {
   const underReview = stats?.under_review ?? 0;
   const pending = submitted + underReview;
   const approved = stats?.approved ?? 0;
-  const actionNeeded = (stats?.correction_required ?? 0) + (stats?.rejected ?? 0);
+  const actionNeeded = stats?.correction_required ?? 0;
   const totalCapacity = stats?.total_capacity || 500;
   const enrolledStudents = stats?.total_students ?? approved;
 
   // Real Admission / Acceptance Rate
-  const admissionRate = stats?.admission_rate ?? (total > 0 ? Math.round((approved / total) * 100) : 0);
+  const admissionRate = stats?.admission_rate ?? (total > 0 ? Number(((approved / total) * 100).toFixed(1)) : 0);
 
   // Real Capacity Fulfillment
   const fulfillmentPercent = stats?.overall_fulfillment ?? (totalCapacity > 0 ? Number(((approved / totalCapacity) * 100).toFixed(1)) : 0);
 
-  // Semi-circle gauge (Arc radius 65, semi-circumference = 204.2)
+  // Semi-circle gauge (Arc radius 65, semi-circumference = pi * 65 = 204.2)
   const semiCircumference = 204.2;
   const gaugeOffset = semiCircumference - (semiCircumference * (Math.min(admissionRate, 100) / 100));
 
@@ -87,7 +89,10 @@ const AdminDashboardPage: React.FC = () => {
   const ringCircumference = 263.9;
   const ringOffset = ringCircumference - (ringCircumference * (Math.min(fulfillmentPercent, 100) / 100));
 
-  const userName = user?.name || user?.email?.split('@')[0] || 'Administrator';
+  const rawName = user?.name || user?.email?.split('@')[0] || 'Administrator';
+  const userName = rawName.toLowerCase() === 'admin'
+    ? 'Administrator'
+    : rawName.replace(/\b\w/g, (c) => c.toUpperCase());
   const activeCycle = stats?.active_period;
 
   // Real Monthly Trend Array from backend
@@ -100,14 +105,24 @@ const AdminDashboardPage: React.FC = () => {
     { month: 'Nov', applications: total, admitted: approved },
   ];
 
-  // SVG Area Chart points calculation
+  // SVG Area Chart coordinate calculation (Baseline at y = 160, Top at y = 16)
   const maxAppsInMonth = Math.max(...monthlyData.map((d: any) => d.applications), 3);
-  const chartWidth = 560;
-  const chartHeight = 150;
+  const svgW = 500;
+  const svgTopY = 16;
+  const svgBaseY = 160;
   const points = monthlyData.map((d: any, idx: number) => {
-    const x = Math.round((idx / Math.max(monthlyData.length - 1, 1)) * chartWidth + 20);
-    const y = Math.round(chartHeight - (d.applications / maxAppsInMonth) * (chartHeight - 30) - 15);
-    return { x, y, apps: d.applications, admitted: d.admitted, month: d.month };
+    const ratioX = monthlyData.length > 1 ? idx / (monthlyData.length - 1) : 0.5;
+    const x = Math.round(ratioX * svgW);
+    const y = Math.round(svgBaseY - (d.applications / maxAppsInMonth) * (svgBaseY - svgTopY));
+    return {
+      x,
+      y,
+      leftPct: ratioX * 100,
+      topPct: (y / svgBaseY) * 100,
+      apps: d.applications,
+      admitted: d.admitted,
+      month: d.month,
+    };
   });
 
   const linePath = points.reduce((acc: string, pt: any, idx: number) => {
@@ -115,11 +130,40 @@ const AdminDashboardPage: React.FC = () => {
   }, '');
 
   const areaPath = points.length > 0
-    ? `${linePath} L ${points[points.length - 1].x},${chartHeight + 15} L ${points[0].x},${chartHeight + 15} Z`
+    ? `${linePath} L ${points[points.length - 1].x},${svgBaseY} L ${points[0].x},${svgBaseY} Z`
     : '';
 
-  // Real Departments Array
+  // Real Departments Array (Sorted so departments with admitted/applications sit at top of Quotas)
   const departments: any[] = stats?.departments || [];
+  const sortedQuotaDepartments = [...departments].sort((a, b) => {
+    if ((b.admitted_count || 0) !== (a.admitted_count || 0)) {
+      return (b.admitted_count || 0) - (a.admitted_count || 0);
+    }
+    if ((b.applications_count || 0) !== (a.applications_count || 0)) {
+      return (b.applications_count || 0) - (a.applications_count || 0);
+    }
+    return (a.name || '').localeCompare(b.name || '');
+  });
+
+  const getVerificationMeta = (status: string, docsCount?: number) => {
+    const docsLabel = typeof docsCount === 'number' ? ` · ${docsCount} Docs` : '';
+    switch (status) {
+      case 'approved':
+        return { label: `Verified${docsLabel}`, pct: '100%', width: '100%', bar: 'bg-emerald-500' };
+      case 'under_review':
+        return { label: `In Audit${docsLabel}`, pct: '80%', width: '80%', bar: 'bg-[#0075ff]' };
+      case 'submitted':
+        return { label: `Queued${docsLabel}`, pct: '60%', width: '60%', bar: 'bg-sky-400' };
+      case 'correction_required':
+        return { label: `Needs Fix${docsLabel}`, pct: '40%', width: '40%', bar: 'bg-orange-400' };
+      case 'rejected':
+        return { label: `Declined${docsLabel}`, pct: 'Closed', width: '100%', bar: 'bg-rose-500/75' };
+      default:
+        return { label: `Draft${docsLabel}`, pct: '25%', width: '25%', bar: 'bg-slate-400' };
+    }
+  };
+
+  const visibleRecentApplications = recentApplications.filter((app) => app.status !== 'rejected');
 
   return (
     <div className="space-y-6">
@@ -135,162 +179,60 @@ const AdminDashboardPage: React.FC = () => {
       )}
 
       {/* =========================================================================
-          ROW 1: TOP 4 STAT KPI METRIC CARDS (REAL DATA & DYNAMIC ACCENTS)
+          MIDDLE 3 CARDS (Institutional Command Center + Gauge + Department Quotas)
       ========================================================================= */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-        {/* Card 1: Total Candidates */}
-        <div className="vision-card rounded-2xl p-4 flex items-center justify-between shadow-sm hover:shadow-md transition">
-          <div className="space-y-1">
-            <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
-              Total Candidates
-            </span>
-            <div className="flex items-baseline space-x-2">
-              <span className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                {total.toLocaleString()}
-              </span>
-              <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
-                {stats?.total_applicants || total} Registered
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500">
-              {Math.round((total / totalCapacity) * 100)}% of {totalCapacity} Target Seats
-            </p>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0075ff] to-[#38bdf8] flex items-center justify-center text-white shadow-lg shadow-blue-500/30 force-white">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Card 2: In Review */}
-        <div className="vision-card rounded-2xl p-4 flex items-center justify-between shadow-sm hover:shadow-md transition">
-          <div className="space-y-1">
-            <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
-              In Review
-            </span>
-            <div className="flex items-baseline space-x-2">
-              <span className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                {pending.toLocaleString()}
-              </span>
-              <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                {submitted} New · {underReview} Reviewing
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500">
-              Awaiting Registrar Verification
-            </p>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 flex items-center justify-center text-white shadow-lg shadow-amber-500/30 force-white">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Card 3: Action Required */}
-        <div className="vision-card rounded-2xl p-4 flex items-center justify-between shadow-sm hover:shadow-md transition">
-          <div className="space-y-1">
-            <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
-              Action Required
-            </span>
-            <div className="flex items-baseline space-x-2">
-              <span className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                {actionNeeded.toLocaleString()}
-              </span>
-              <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                {stats?.correction_required ?? 0} Fixes · {stats?.rejected ?? 0} Denied
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500">
-              Requires Candidate / Staff Action
-            </p>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-orange-400 flex items-center justify-center text-white shadow-lg shadow-rose-500/30 force-white">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Card 4: Admitted Students */}
-        <Link
-          to="/admin/students"
-          className="vision-card rounded-2xl p-4 flex items-center justify-between shadow-sm hover:shadow-md hover:border-emerald-500/40 transition group cursor-pointer"
-        >
-          <div className="space-y-1">
-            <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 uppercase transition">
-              Admitted Students
-            </span>
-            <div className="flex items-baseline space-x-2">
-              <span className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                {approved.toLocaleString()}
-              </span>
-              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center">
-                <span>View IDs</span>
-                <span className="ml-1 group-hover:translate-x-0.5 transition-transform">→</span>
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500">
-              {enrolledStudents} Official Student IDs Issued
-            </p>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30 group-hover:scale-105 transition force-white">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14l9-5-9-5-9 5 9 5z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-            </svg>
-          </div>
-        </Link>
-      </div>
-
-      {/* =========================================================================
-          ROW 2: MIDDLE 3 CARDS (Institutional Command Center + Gauge + Department Quotas)
-      ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Card 1 (5 cols): Hawa Gelan TVET Command Center */}
-        <div className="lg:col-span-5 vision-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between min-h-[300px]">
+        <div className="lg:col-span-5 vision-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between">
           {/* Subtle Ambient Decorative Ring */}
           <div className="absolute -right-8 -bottom-8 w-48 h-48 rounded-full bg-emerald-500/10 dark:bg-emerald-500/5 blur-2xl pointer-events-none" />
 
           <div>
             <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1.5 flex-1">
-                <span className="text-[9.5px] font-extrabold tracking-widest uppercase text-emerald-600 dark:text-emerald-400">
+              <div className="space-y-1.5 flex-1 min-w-0">
+                <span className="text-[9.5px] font-extrabold tracking-widest uppercase text-emerald-600 dark:text-emerald-400 block">
                   OROMIA REGIONAL STATE · TVET BUREAU
                 </span>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
                   Admissions Command Center
                 </h2>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-0.5">
-                  Welcome back, <strong className="text-slate-900 dark:text-white">{userName}</strong>. Manage candidate submissions, verify credentials, and issue official matriculation credentials.
+                  Welcome back, <strong className="text-slate-900 dark:text-white">{userName}</strong>. Manage candidate submissions, verify academic documents, and issue official student IDs.
                 </p>
               </div>
 
               {/* Official College Emblem */}
               <div className="shrink-0 p-1.5 rounded-full bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-md">
-                <CollegeLogo size={68} />
+                <CollegeLogo size={64} />
               </div>
             </div>
 
             {/* Active Academic Intake Status Box */}
-            <div className="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs">
-              <div className="flex items-center space-x-2.5">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            <div className="mt-5 p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center space-x-2.5 min-w-0">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  {activeCycle && (
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  )}
+                  <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${activeCycle ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
                 </span>
-                <div>
-                  <span className="font-bold text-slate-800 dark:text-white block text-[11px]">
-                    {activeCycle ? activeCycle.name : 'Academic Year 2026/2027'}
+                <div className="min-w-0">
+                  <span className="font-bold text-slate-800 dark:text-white block text-[11px] truncate">
+                    {activeCycle ? activeCycle.name : 'No Active Admission Cycle'}
                   </span>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                    Cycle: {activeCycle?.academic_year || '2026/2027'} · Admissions Open
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">
+                    {activeCycle
+                      ? `Cycle: ${activeCycle.academic_year} · Admissions Open`
+                      : 'Configure an open intake in Admission Periods'}
                   </span>
                 </div>
               </div>
-              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                Live Intake
+              <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border shrink-0 ${
+                activeCycle
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+              }`}>
+                {activeCycle ? 'Live Intake' : 'Closed'}
               </span>
             </div>
           </div>
@@ -309,18 +251,18 @@ const AdminDashboardPage: React.FC = () => {
               to="/admin/students"
               className="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 border border-slate-300/80 dark:border-white/15 transition"
             >
-              <span>Student ID Registry ({approved})</span>
+              <span>Student ID Registry ({enrolledStudents})</span>
               <span className="ml-1.5">→</span>
             </Link>
           </div>
         </div>
 
-        {/* Card 2 (3.5 cols): Admission Rate Semi-Circular Gauge */}
-        <div className="lg:col-span-3 vision-card rounded-2xl p-5 flex flex-col justify-between min-h-[300px]">
+        {/* Card 2 (3 cols): Admission Rate Semi-Circular Gauge */}
+        <div className="lg:col-span-3 vision-card rounded-2xl p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Admission Rate</h3>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold border border-blue-500/20">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold border border-blue-500/20 shrink-0">
                 {activeCycle ? activeCycle.academic_year : '2026/2027'}
               </span>
             </div>
@@ -329,23 +271,23 @@ const AdminDashboardPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Semi-Circle Radial Progress Gauge */}
-          <div className="flex flex-col items-center justify-center my-1 relative">
-            <div className="relative w-44 h-24 flex items-end justify-center overflow-visible">
-              <svg className="w-44 h-44 overflow-visible" viewBox="0 0 160 160">
+          {/* Semi-Circle Radial Progress Gauge (Properly Sized Container - Zero Overlap) */}
+          <div className="flex flex-col items-center justify-center my-2">
+            <div className="relative w-44 h-[108px] flex items-center justify-center">
+              <svg className="w-44 h-[108px] overflow-visible" viewBox="0 0 160 100">
                 <defs>
                   <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stopColor="#0075ff" />
                     <stop offset="100%" stopColor="#10b981" />
                   </linearGradient>
                   <filter id="gaugeGlow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#10b981" floodOpacity="0.5" />
+                    <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#10b981" floodOpacity="0.45" />
                   </filter>
                 </defs>
 
                 {/* Track Background Arc */}
                 <path
-                  d="M 15 110 A 65 65 0 0 1 145 110"
+                  d="M 15 84 A 65 65 0 0 1 145 84"
                   fill="none"
                   strokeWidth="11"
                   strokeLinecap="round"
@@ -354,7 +296,7 @@ const AdminDashboardPage: React.FC = () => {
 
                 {/* Filled Neon Arc */}
                 <path
-                  d="M 15 110 A 65 65 0 0 1 145 110"
+                  d="M 15 84 A 65 65 0 0 1 145 84"
                   fill="none"
                   stroke="url(#gaugeGradient)"
                   strokeWidth="11"
@@ -367,7 +309,7 @@ const AdminDashboardPage: React.FC = () => {
               </svg>
 
               {/* Center Glowing Graduation Cap Icon */}
-              <div className="absolute top-6 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-gradient-to-tr from-[#0075ff] to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/40 force-white">
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-gradient-to-tr from-[#0075ff] to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/40 force-white">
                 <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a10.973 10.973 0 00-.25 2.349v1.2a1 1 0 00.553.894l4 2a1 1 0 00.894 0l4-2a1 1 0 00.553-.894v-1.2c0-.796-.088-1.58-.25-2.349l2.644-1.131a1 1 0 000-1.84l-7-3zM5.5 13.5v-2.293l4 1.714 4-1.714V13.5l-4 1.714-4-1.714z" />
                 </svg>
@@ -382,7 +324,7 @@ const AdminDashboardPage: React.FC = () => {
               </div>
               <div className="text-xl font-black text-slate-900 dark:text-white">{admissionRate}%</div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                {approved} Admitted of {total} Applicants
+                {approved} Admitted of {total} Applications
               </div>
             </div>
           </div>
@@ -393,9 +335,9 @@ const AdminDashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Card 3 (3.5 cols): Department Capacity & Matriculation Quota */}
-        <div className="lg:col-span-4 vision-card rounded-2xl p-5 flex flex-col justify-between min-h-[300px]">
-          <div className="flex items-center justify-between">
+        {/* Card 3 (4 cols): Department Capacity & Matriculation Quota */}
+        <div className="lg:col-span-4 vision-card rounded-2xl p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Department Quotas</h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -403,8 +345,8 @@ const AdminDashboardPage: React.FC = () => {
               </p>
             </div>
             <Link
-              to="/admin/applications"
-              className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+              to="/admin/students"
+              className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline shrink-0"
             >
               View All
             </Link>
@@ -412,7 +354,7 @@ const AdminDashboardPage: React.FC = () => {
 
           <div className="grid grid-cols-12 gap-3 items-center py-2">
             {/* Left Quota Stats */}
-            <div className="col-span-6 space-y-2.5">
+            <div className="col-span-6 space-y-2">
               <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10">
                 <span className="text-[9.5px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold block">
                   Capacity
@@ -426,7 +368,7 @@ const AdminDashboardPage: React.FC = () => {
                   Enrolled
                 </span>
                 <span className="text-sm font-black text-emerald-600 dark:text-[#00d8d6] mt-0.5 block">
-                  {approved} Matriculated
+                  {enrolledStudents} Matriculated
                 </span>
               </div>
             </div>
@@ -476,22 +418,22 @@ const AdminDashboardPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Department Breakdown Mini List */}
+          {/* Full Active Department Breakdown List (All active departments summing to Capacity) */}
           <div className="space-y-1.5 pt-2 border-t border-slate-200/80 dark:border-white/5 text-[11px]">
-            {departments.slice(0, 3).map((dept: any) => (
+            {sortedQuotaDepartments.map((dept: any) => (
               <div key={dept.id} className="space-y-0.5">
-                <div className="flex items-center justify-between text-[10px]">
-                  <span className="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[140px]">
+                <div className="flex items-center justify-between gap-2 text-[10px]">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300 truncate min-w-0 flex-1" title={dept.name}>
                     {dept.name}
                   </span>
-                  <span className="font-mono font-bold text-slate-600 dark:text-slate-400">
+                  <span className="font-mono font-bold text-slate-600 dark:text-slate-400 shrink-0">
                     {dept.admitted_count} / {dept.capacity}
                   </span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
                   <div
                     style={{ width: `${Math.min(dept.fulfillment_percent || 0, 100)}%` }}
-                    className="h-full rounded-full bg-[#0075ff]"
+                    className="h-full rounded-full bg-[#0075ff] transition-all duration-500"
                   />
                 </div>
               </div>
@@ -503,131 +445,154 @@ const AdminDashboardPage: React.FC = () => {
       {/* =========================================================================
           ROW 3: BOTTOM 2 CHARTS (Live Intake Pipeline + Department Allocation)
       ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Chart 1: Applications Pipeline SVG Area Chart (7 cols) */}
         <div className="lg:col-span-7 vision-card rounded-2xl p-6 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Applications Pipeline Overview</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Real-time trainee submissions across recent academic months
               </p>
             </div>
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
               {total} Total Submissions
             </span>
           </div>
 
-          {/* SVG Line / Area Graph */}
-          <div className="w-full h-56 mt-4 relative">
-            <svg
-              className="w-full h-full overflow-visible"
-              viewBox="0 0 600 180"
-              preserveAspectRatio="none"
-            >
-              <defs>
-                <linearGradient id="realBlueAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0075ff" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#0075ff" stopOpacity="0" />
-                </linearGradient>
-              </defs>
+          {/* Distortion-Free Responsive Area Chart */}
+          <div className="mt-5 flex items-stretch gap-2">
+            {/* Y-Axis Scale Ticks */}
+            <div className="flex flex-col justify-between text-[10px] font-mono text-slate-400 dark:text-slate-500 py-1 pr-1 select-none w-6 text-right shrink-0 h-44">
+              <span>{maxAppsInMonth}</span>
+              <span>{Math.ceil(maxAppsInMonth / 2)}</span>
+              <span>0</span>
+            </div>
 
-              {/* Grid Lines */}
-              <line x1="20" y1="20" x2="580" y2="20" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} strokeDasharray="4 4" />
-              <line x1="20" y1="70" x2="580" y2="70" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} strokeDasharray="4 4" />
-              <line x1="20" y1="120" x2="580" y2="120" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} strokeDasharray="4 4" />
-              <line x1="20" y1="165" x2="580" y2="165" stroke={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'} />
+            {/* Plot + Aligned X-Axis */}
+            <div className="flex-1 min-w-0">
+              <div className="relative h-44 px-3">
+                {/* SVG Path & Gridlines Only (non-scaling stroke keeps line smooth without distorting dots/text) */}
+                <div className="relative w-full h-full">
+                  <svg
+                    className="w-full h-full overflow-visible"
+                    viewBox="0 0 500 160"
+                    preserveAspectRatio="none"
+                  >
+                    <defs>
+                      <linearGradient id="realBlueAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#0075ff" stopOpacity="0.4" />
+                        <stop offset="100%" stopColor="#0075ff" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
 
-              {/* Area fill */}
-              {areaPath && (
-                <path d={areaPath} fill="url(#realBlueAreaGrad)" />
-              )}
+                    {/* Grid Lines aligned with Y-axis baseline = 160 */}
+                    <line x1="0" y1="16" x2="500" y2="16" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)'} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="64" x2="500" y2="64" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)'} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="112" x2="500" y2="112" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)'} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" y1="160" x2="500" y2="160" stroke={isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)'} vectorEffect="non-scaling-stroke" />
 
-              {/* Smooth curve line */}
-              {linePath && (
-                <path
-                  d={linePath}
-                  fill="none"
-                  stroke="#0075ff"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              )}
+                    {/* Area fill */}
+                    {areaPath && (
+                      <path d={areaPath} fill="url(#realBlueAreaGrad)" />
+                    )}
 
-              {/* Data points */}
-              {points.map((pt: any, idx: number) => (
-                <g key={idx}>
-                  <circle
-                    cx={pt.x}
-                    cy={pt.y}
-                    r="5"
-                    fill="#0075ff"
-                    stroke="#ffffff"
-                    strokeWidth="2.5"
-                  />
-                  {pt.apps > 0 && (
-                    <text
-                      x={pt.x}
-                      y={pt.y - 10}
-                      textAnchor="middle"
-                      fill={isDark ? '#ffffff' : '#0f172a'}
-                      fontSize="11"
-                      fontWeight="bold"
+                    {/* Smooth line */}
+                    {linePath && (
+                      <path
+                        d={linePath}
+                        fill="none"
+                        stroke="#0075ff"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    )}
+                  </svg>
+
+                  {/* Circular HTML Data Points & Value Badges (Zero SVG Stretch Distortion) */}
+                  {points.map((pt: any, idx: number) => (
+                    <div
+                      key={idx}
+                      style={{ left: `${pt.leftPct}%`, top: `${pt.topPct}%` }}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 group"
                     >
-                      {pt.apps}
-                    </text>
-                  )}
-                </g>
-              ))}
-            </svg>
-          </div>
+                      {pt.apps > 0 && (
+                        <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[11px] font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                          {pt.apps}
+                        </span>
+                      )}
+                      <div
+                        className={`w-3 h-3 rounded-full border-2 border-white shadow-sm transition-transform group-hover:scale-125 ${
+                          pt.apps > 0 ? 'bg-[#0075ff]' : 'bg-blue-400/70 dark:bg-blue-500/50'
+                        }`}
+                        title={`${pt.month}: ${pt.apps} applications (${pt.admitted} admitted)`}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-          {/* Month Labels */}
-          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold pt-3 px-3">
-            {monthlyData.map((d: any, idx: number) => (
-              <span key={idx}>{d.month}</span>
-            ))}
+              {/* X-Axis Month Labels Directly Aligned Under Data Points */}
+              <div className="px-3 mt-2.5">
+                <div className="relative h-4">
+                  {points.map((pt: any, idx: number) => (
+                    <span
+                      key={idx}
+                      style={{ left: `${pt.leftPct}%` }}
+                      className="absolute -translate-x-1/2 text-[11px] font-semibold text-slate-500 dark:text-slate-400"
+                    >
+                      {pt.month}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Chart 2: TVET Department Allocation Bar Chart (5 cols) */}
         <div className="lg:col-span-5 vision-card rounded-2xl p-6 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between gap-2 mb-3">
               <div>
                 <h4 className="text-sm font-bold text-slate-900 dark:text-white">Department Applications</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Live trainee distribution across 5 TVET programs
+                  Live trainee distribution across {departments.length || 5} TVET departments
                 </p>
               </div>
-              <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                 {total} Candidates
               </span>
             </div>
 
-            {/* Department Bars Container */}
-            <div className="w-full h-36 bg-slate-50 dark:bg-[#0b1437]/80 rounded-2xl p-4 border border-slate-200 dark:border-white/5 flex items-end justify-between space-x-3">
+            {/* Department Bars Container (Separated track prevents top number overflow) */}
+            <div className="w-full h-40 bg-slate-50 dark:bg-[#0b1437]/80 rounded-2xl p-4 border border-slate-200 dark:border-white/5 flex items-stretch justify-between gap-2">
               {departments.length > 0 ? (
                 departments.map((dept: any) => {
                   const maxDeptCount = Math.max(...departments.map((d: any) => d.applications_count), 2);
-                  const barHeightPercent = Math.max((dept.applications_count / maxDeptCount) * 100, 12);
+                  const barHeightPercent = dept.applications_count > 0
+                    ? Math.max((dept.applications_count / maxDeptCount) * 100, 14)
+                    : 8;
 
                   return (
-                    <div key={dept.id} className="flex-1 flex flex-col items-center h-full justify-end group">
-                      <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 mb-1 group-hover:text-blue-500 transition">
+                    <div key={dept.id} className="flex-1 flex flex-col items-center h-full min-w-0 group">
+                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 shrink-0 group-hover:text-blue-500 transition">
                         {dept.applications_count}
                       </span>
-                      <div
-                        style={{ height: `${barHeightPercent}%` }}
-                        className={`w-full max-w-[28px] rounded-t-lg transition-all duration-500 shadow-sm ${
-                          dept.applications_count > 0
-                            ? 'bg-[#0075ff] group-hover:bg-[#00d8d6]'
-                            : 'bg-slate-300 dark:bg-white/10'
-                        }`}
-                        title={`${dept.name}: ${dept.applications_count} applicants, ${dept.admitted_count} admitted`}
-                      />
-                      <span className="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400 mt-2 truncate max-w-full">
+                      <div className="flex-1 w-full flex items-end justify-center min-h-0">
+                        <div
+                          style={{ height: `${barHeightPercent}%` }}
+                          className={`w-full max-w-[28px] rounded-t-lg transition-all duration-500 shadow-sm ${
+                            dept.applications_count > 0
+                              ? 'bg-[#0075ff] group-hover:bg-[#00d8d6]'
+                              : 'bg-slate-300 dark:bg-white/10'
+                          }`}
+                          title={`${dept.name}: ${dept.applications_count} applicants, ${dept.admitted_count} admitted`}
+                        />
+                      </div>
+                      <span className="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400 mt-2 truncate max-w-full shrink-0" title={dept.name}>
                         {dept.code}
                       </span>
                     </div>
@@ -645,7 +610,7 @@ const AdminDashboardPage: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-3 border-t border-slate-200/80 dark:border-white/5">
             <div className="space-y-0.5">
               <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">
-                Candidates
+                Applications
               </span>
               <div className="text-sm font-black text-slate-900 dark:text-white">
                 {total.toLocaleString()}
@@ -672,10 +637,10 @@ const AdminDashboardPage: React.FC = () => {
 
             <div className="space-y-0.5">
               <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">
-                Programs
+                Departments
               </span>
               <div className="text-sm font-black text-slate-900 dark:text-white">
-                {departments.length || 5} Tracks
+                {departments.length || 5} Active
               </div>
             </div>
           </div>
@@ -696,16 +661,16 @@ const AdminDashboardPage: React.FC = () => {
           </div>
           <Link
             to="/admin/applications"
-            className="inline-flex items-center px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1a1f37] hover:bg-[#0075ff] text-slate-800 dark:text-white hover:text-white text-xs font-semibold border border-slate-300 dark:border-white/10 transition shadow-sm force-white"
+            className="inline-flex items-center px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1a1f37] hover:bg-[#0075ff] text-slate-800 dark:text-white hover:text-white text-xs font-semibold border border-slate-300 dark:border-white/10 transition shadow-sm"
           >
             <span>View All Applications</span>
             <span className="ml-1.5">→</span>
           </Link>
         </div>
 
-        {recentApplications.length === 0 ? (
+        {visibleRecentApplications.length === 0 ? (
           <div className="py-12 text-center text-slate-400 text-xs">
-            No applications submitted in this cycle yet.
+            No active applications submitted in this cycle yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -721,82 +686,81 @@ const AdminDashboardPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                {recentApplications.map((app) => (
-                  <tr key={app.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition">
-                    <td className="py-3.5 px-3">
-                      <div className="flex items-center space-x-3">
-                        {app.applicant_photo ? (
-                          <img
-                            src={app.applicant_photo}
-                            alt={app.applicant_name}
-                            className="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-white/10 shadow-sm"
-                          />
-                        ) : (
-                          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#0075ff] to-[#7551ff] flex items-center justify-center text-white font-black text-xs uppercase shadow-sm force-white">
-                            {app.applicant_name ? app.applicant_name.charAt(0) : 'A'}
-                          </div>
-                        )}
-                        <div>
-                          <div className="font-bold text-slate-900 dark:text-white text-xs">
-                            {app.applicant_name}
-                          </div>
-                          <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                            {app.application_number}
+                {visibleRecentApplications.map((app) => {
+                  const vMeta = getVerificationMeta(app.status, app.documents_count);
+                  const photoSrc = resolvePhotoUrl(app.applicant_photo);
+                  const showPhoto = Boolean(photoSrc && !failedImages[app.id]);
+
+                  return (
+                    <tr key={app.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition">
+                      <td className="py-3.5 px-3">
+                        <div className="flex items-center space-x-3">
+                          {showPhoto && photoSrc ? (
+                            <img
+                              src={photoSrc}
+                              alt={app.applicant_name}
+                              onError={() => setFailedImages((prev) => ({ ...prev, [app.id]: true }))}
+                              className="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-white/10 shadow-sm shrink-0"
+                            />
+                          ) : (
+                            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#0075ff] to-[#7551ff] flex items-center justify-center text-white font-black text-xs uppercase shadow-sm shrink-0 force-white">
+                              {app.applicant_name ? app.applicant_name.charAt(0) : 'A'}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-900 dark:text-white text-xs truncate">
+                              {app.applicant_name}
+                            </div>
+                            <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                              {app.application_number}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td className="py-3.5 px-3">
-                      <div className="text-slate-900 dark:text-white font-medium">{app.department}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{app.occupation}</div>
-                    </td>
+                      <td className="py-3.5 px-3">
+                        <div className="text-slate-900 dark:text-white font-medium">{app.department}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{app.occupation}</div>
+                      </td>
 
-                    <td className="py-3.5 px-3">
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">
-                        {app.level || 'Level I'}
-                      </span>
-                    </td>
+                      <td className="py-3.5 px-3">
+                        <span className="font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                          {app.level || 'Level I'}
+                        </span>
+                      </td>
 
-                    <td className="py-3.5 px-3">
-                      {getStatusBadge(app.status)}
-                    </td>
+                      <td className="py-3.5 px-3">
+                        {getStatusBadge(app.status)}
+                      </td>
 
-                    <td className="py-3.5 px-3">
-                      <div className="w-28">
-                        <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 mb-1">
-                          <span>Complete</span>
-                          <span className="font-bold text-slate-800 dark:text-white">
-                            {app.status === 'approved' ? '100%' : app.status === 'under_review' ? '80%' : '45%'}
-                          </span>
+                      <td className="py-3.5 px-3">
+                        <div className="w-32">
+                          <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 mb-1">
+                            <span>{vMeta.label}</span>
+                            <span className="font-bold text-slate-800 dark:text-white">
+                              {vMeta.pct}
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                            <div
+                              style={{ width: vMeta.width }}
+                              className={`h-full rounded-full ${vMeta.bar}`}
+                            />
+                          </div>
                         </div>
-                        <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                          <div
-                            style={{
-                              width: app.status === 'approved' ? '100%' : app.status === 'under_review' ? '80%' : '45%',
-                            }}
-                            className={`h-full rounded-full ${
-                              app.status === 'approved'
-                                ? 'bg-emerald-500'
-                                : app.status === 'under_review'
-                                ? 'bg-[#0075ff]'
-                                : 'bg-amber-400'
-                            }`}
-                          />
-                        </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td className="py-3.5 px-3 text-right">
-                      <Link
-                        to={`/admin/applications/${app.id}`}
-                        className="inline-flex items-center px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-[#0075ff]/20 hover:bg-[#0075ff] text-[#0075ff] hover:text-white font-bold transition text-[11px] border border-blue-200 dark:border-[#0075ff]/30 shadow-sm"
-                      >
-                        Review →
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+                      <td className="py-3.5 px-3 text-right">
+                        <Link
+                          to={`/admin/applications/${app.id}`}
+                          className="inline-flex items-center px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-[#0075ff]/20 hover:bg-[#0075ff] text-[#0075ff] hover:text-white font-bold transition text-[11px] border border-blue-200 dark:border-[#0075ff]/30 shadow-sm whitespace-nowrap"
+                        >
+                          Review →
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -1,5 +1,79 @@
 import api from '../lib/axios';
 
+// Auth & Account Security API
+export const authApi = {
+  forgotPassword: async (email: string) => {
+    const response = await api.post('/auth/forgot-password', { email });
+    return response.data;
+  },
+
+  resetPassword: async (payload: {
+    email: string;
+    token?: string;
+    code?: string;
+    password: string;
+    password_confirmation: string;
+  }) => {
+    const response = await api.post('/auth/reset-password', payload);
+    return response.data;
+  },
+
+  sendEmailVerification: async () => {
+    const response = await api.post('/auth/email/send-verification');
+    return response.data;
+  },
+
+  verifyEmail: async (code: string) => {
+    const response = await api.post('/auth/email/verify', { code });
+    return response.data;
+  },
+
+  verifyEmailByToken: async (email: string, token: string) => {
+    const response = await api.post('/auth/email/verify-token', { email, token });
+    return response.data;
+  },
+
+  sendPhoneVerification: async (phone?: string) => {
+    const response = await api.post('/auth/phone/send-verification', phone ? { phone } : {});
+    return response.data;
+  },
+
+  verifyPhone: async (code: string) => {
+    const response = await api.post('/auth/phone/verify', { code });
+    return response.data;
+  },
+
+  changePassword: async (payload: {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+    revoke_other_sessions?: boolean;
+  }) => {
+    const response = await api.post('/auth/change-password', payload);
+    return response.data;
+  },
+
+  getLoginHistory: async () => {
+    const response = await api.get('/auth/login-history');
+    return response.data;
+  },
+
+  getSessions: async () => {
+    const response = await api.get('/auth/sessions');
+    return response.data;
+  },
+
+  revokeSession: async (tokenId: number) => {
+    const response = await api.delete(`/auth/sessions/${tokenId}`);
+    return response.data;
+  },
+
+  revokeOtherSessions: async () => {
+    const response = await api.post('/auth/sessions/revoke-others');
+    return response.data;
+  },
+};
+
 // Profile API
 export const profileApi = {
   getProfile: async () => {

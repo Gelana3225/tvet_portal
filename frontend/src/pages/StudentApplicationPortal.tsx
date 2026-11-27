@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { applicationApi, profileApi, referenceApi } from '../services/api';
 import DocumentPreviewModal from '../components/DocumentPreviewModal';
 import { resolvePhotoUrl } from '../components/StudentIDCardModal';
+import ProfilePictureManager from '../components/ProfilePictureManager';
 
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB Limit
 const MAX_FILE_SIZE_LABEL = '2 MB';
@@ -11,7 +12,7 @@ const MAX_FILE_SIZE_LABEL = '2 MB';
 type TabKey = 'personal' | 'program' | 'education' | 'emergency' | 'documents' | 'agreement' | 'help';
 
 const StudentApplicationPortal: React.FC = () => {
-  const { user } = useAuth();
+  const { user, checkAuth } = useAuth();
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
 
@@ -433,11 +434,7 @@ const StudentApplicationPortal: React.FC = () => {
   // =========================================================================
   // ACTIONS: UPLOAD DOCUMENT / PHOTO WITH 2MB VALIDATION & LIVE PREVIEW (TAB 5)
   // =========================================================================
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, documentType: string) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Reset error for this specific document
+  const uploadValidatedFile = async (file: File, documentType: string) => {
     setDocErrors((prev) => ({ ...prev, [documentType]: '' }));
     setError('');
     setSuccess('');
@@ -448,18 +445,19 @@ const StudentApplicationPortal: React.FC = () => {
       const errorMsg = `File "${file.name}" is ${fileSizeMB} MB, which exceeds the allowed limit of ${MAX_FILE_SIZE_LABEL}. Please compress or minimize your file and re-upload.`;
       setDocErrors((prev) => ({ ...prev, [documentType]: errorMsg }));
       setError(errorMsg);
-      e.target.value = '';
       return;
     }
 
     // 2. Client-Side Format Validation
-    const validExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+    const validExtensions = documentType === 'passport_photo' ? ['jpg', 'jpeg', 'png'] : ['pdf', 'jpg', 'jpeg', 'png'];
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (!ext || !validExtensions.includes(ext)) {
-      const errorMsg = `File "${file.name}" has an unsupported format. Only PDF, JPG, and PNG files are accepted.`;
+      const errorMsg =
+        documentType === 'passport_photo'
+          ? `File "${file.name}" has an unsupported format. Only JPG and PNG images are accepted.`
+          : `File "${file.name}" has an unsupported format. Only PDF, JPG, and PNG files are accepted.`;
       setDocErrors((prev) => ({ ...prev, [documentType]: errorMsg }));
       setError(errorMsg);
-      e.target.value = '';
       return;
     }
 
@@ -490,10 +488,10 @@ const StudentApplicationPortal: React.FC = () => {
     setUploading(true);
     try {
       if (documentType === 'passport_photo') {
-        // Upload as profile photo
+        // Upload as profile photo + sync to application document
         await profileApi.uploadPhoto(file);
-        // Also upload to application documents
         await applicationApi.uploadDocument(appId, 'photo', file);
+        await checkAuth().catch(() => {});
       } else {
         await applicationApi.uploadDocument(appId, documentType, file);
       }
@@ -506,16 +504,39 @@ const StudentApplicationPortal: React.FC = () => {
       if (freshApp?.application) setCurrentApp(freshApp.application);
       if (freshProfile?.profile) setProfile(freshProfile.profile);
 
-      setSuccess(`Document uploaded successfully!`);
+      setSuccess(
+        documentType === 'passport_photo'
+          ? 'Profile picture uploaded successfully!'
+          : 'Document uploaded successfully!'
+      );
     } catch (err: any) {
       console.error('File upload error:', err);
-      const errMsg = err.response?.data?.message || 'Failed to upload document.';
+      const errMsg =
+        err.response?.data?.errors
+          ? Object.values(err.response.data.errors).flat().join(' ')
+          : err.response?.data?.message || 'Failed to upload document.';
       setDocErrors((prev) => ({ ...prev, [documentType]: errMsg }));
       setError(errMsg);
+      if (documentType === 'passport_photo') {
+        throw err;
+      }
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, documentType: string) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await uploadValidatedFile(file, documentType);
+    } finally {
       e.target.value = '';
     }
+  };
+
+  const handlePassportPhotoUpload = async (file: File) => {
+    await uploadValidatedFile(file, 'passport_photo');
   };
 
   // =========================================================================
@@ -1577,65 +1598,25 @@ const StudentApplicationPortal: React.FC = () => {
               </span>
             </div>
 
-            {/* Passport Photo Upload Box */}
-            <div className="p-3 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0f1735]/40 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="flex items-center space-x-3">
-                {currentPhotoUrl ? (
-                  <img
-                    src={currentPhotoUrl}
-                    alt="Passport Profile"
-                    className="w-12 h-12 rounded-lg object-cover border-2 border-emerald-500 shadow-xs"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-lg bg-slate-200 dark:bg-white/10 flex items-center justify-center text-slate-400">
-                    <svg className="w-6 h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                  </div>
-                )}
-                <div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase">
-                    Passport Profile Photograph *
-                  </h4>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    Clear front-facing portrait for your official Student ID Badge.
-                  </p>
-                  {docErrors['passport_photo'] && (
-                    <p className="text-[10px] text-rose-500 font-bold mt-0.5">
-                      {docErrors['passport_photo']}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                {currentPhotoUrl && (
-                  <button
-                    type="button"
-                    onClick={() =>
+            {/* Passport Photo Upload Box with Good & Bad Picture Samples + Passport Cropper */}
+            <ProfilePictureManager
+              currentPhotoUrl={currentPhotoUrl}
+              uploading={uploading}
+              locked={isSubmitted}
+              lockedReason="Your application has already been submitted. Photo changes are locked."
+              externalError={docErrors['passport_photo']}
+              onUpload={handlePassportPhotoUpload}
+              onViewPhoto={
+                currentPhotoUrl
+                  ? () =>
                       setPreviewDoc({
                         file_name: 'Passport Photo',
                         file_url: currentPhotoUrl,
                         document_type: 'photo',
                       })
-                    }
-                    className="px-3 py-1.5 rounded-lg text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 border border-blue-500/30 transition cursor-pointer"
-                  >
-                    View
-                  </button>
-                )}
-                <label className="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-xs cursor-pointer inline-flex items-center space-x-1">
-                  <span>{uploading ? 'Uploading...' : currentPhotoUrl ? 'Replace Photo' : 'Upload Photo'}</span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/jpg"
-                    disabled={isSubmitted || uploading}
-                    onChange={(e) => handleFileUpload(e, 'passport_photo')}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-            </div>
+                  : undefined
+              }
+            />
 
             {/* Document Rows: Transcript, Certificate, National ID */}
             <div className="space-y-2.5">
