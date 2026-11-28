@@ -449,11 +449,11 @@ export async function validatePassportCanvas(
   if (faceBounds.height < 0.25) {
     framingOk = false;
     framingDetail =
-      'Subject is too far away (full or half-body shot detected). Zoom in or use a close-up head-and-shoulders photo.';
+      'Subject is too far away (full or half-body shot detected). Please upload a close-up head-and-shoulders photo.';
   } else if (faceBounds.height > 0.78 || faceBounds.width > 0.78) {
     framingOk = false;
     framingDetail =
-      'Face is zoomed in too closely. Zoom out slightly so your full head and shoulders fit cleanly.';
+      'Face is too close to the camera. Leave comfortable space around your head and shoulders.';
   } else if (
     faceBounds.minY < 0.03 ||
     faceBounds.maxY > 0.95 ||
@@ -462,14 +462,14 @@ export async function validatePassportCanvas(
   ) {
     framingOk = false;
     framingDetail =
-      'Your head or chin is cut off near the edge. Drag and adjust zoom so your face stays inside the oval.';
+      'Part of your head or chin is cut off near the edge. Please choose an uncropped centered portrait.';
   } else if (
     Math.abs(faceBounds.centerX - 0.5) > 0.16 ||
     faceBounds.centerY < 0.24 ||
     faceBounds.centerY > 0.7
   ) {
     framingOk = false;
-    framingDetail = 'Please center your face inside the dashed oval guide.';
+    framingDetail = 'Please upload a photo with your face centered cleanly in the frame.';
   }
 
   // 2. Straight head & front-facing check (roll tilt + horizontal yaw symmetry + upright check)
