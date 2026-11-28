@@ -63,7 +63,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::prefix('profile')->group(function () {
         Route::get('/', [ApplicantProfileController::class, 'show']);
         Route::post('/', [ApplicantProfileController::class, 'store']);
-        Route::post('/photo', [ApplicantProfileController::class, 'uploadPhoto']);
+        Route::post('/photo', [ApplicantProfileController::class, 'uploadPhoto'])->middleware('throttle:20,1');
         Route::put('/', [ApplicantProfileController::class, 'update']);
         Route::delete('/photo', [ApplicantProfileController::class, 'deletePhoto']);
     });
@@ -75,7 +75,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/{id}', [ApplicationController::class, 'show']);
         Route::put('/{id}', [ApplicationController::class, 'update']);
         Route::post('/{id}/submit', [ApplicationController::class, 'submit']);
-        Route::post('/{id}/documents', [ApplicationController::class, 'uploadDocument']);
+        Route::post('/{id}/documents', [ApplicationController::class, 'uploadDocument'])->middleware('throttle:20,1');
         Route::delete('/{applicationId}/documents/{documentId}', [ApplicationController::class, 'deleteDocument']);
     });
 

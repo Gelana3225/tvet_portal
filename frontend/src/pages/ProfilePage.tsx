@@ -159,7 +159,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ defaultTab = 'profile' }) => 
       if (res?.profile) {
         setProfile(res.profile);
       }
-      await checkAuth().catch(() => {});
+      await checkAuth().catch(() => { });
       setSuccess('Profile photo updated successfully!');
       setShowPhotoManager(false);
     } catch (err: any) {
@@ -192,22 +192,20 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ defaultTab = 'profile' }) => 
       <button
         type="button"
         onClick={() => handleSwitchTab('profile')}
-        className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-          activeTab === 'profile'
-            ? 'bg-[#0075ff] text-white shadow-md shadow-blue-500/25 force-white'
-            : 'text-slate-400 hover:text-white'
-        }`}
+        className={`px-4 py-2 rounded-xl text-xs font-bold transition ${activeTab === 'profile'
+          ? 'bg-[#0075ff] text-white shadow-md shadow-blue-500/25 force-white'
+          : 'text-slate-400 hover:text-white'
+          }`}
       >
         Personal Profile
       </button>
       <button
         type="button"
         onClick={() => handleSwitchTab('security')}
-        className={`px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center space-x-2 ${
-          activeTab === 'security'
-            ? 'bg-[#0075ff] text-white shadow-md shadow-blue-500/25 force-white'
-            : 'text-slate-400 hover:text-white'
-        }`}
+        className={`px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center space-x-2 ${activeTab === 'security'
+          ? 'bg-[#0075ff] text-white shadow-md shadow-blue-500/25 force-white'
+          : 'text-slate-400 hover:text-white'
+          }`}
       >
         <span>Account & Security</span>
         {user && !user.email_verified && (
@@ -450,7 +448,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ defaultTab = 'profile' }) => 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
             <div>
               <label className={labelCls}>Gender <span className="text-rose-400">*</span></label>
-              <select name="gender" required value={formData.gender} onChange={handleChange} className={inputCls + " bg-[#0f1735] border border-white/10"}>
+              <select name="gender" required value={formData.gender} onChange={handleChange} className={inputCls + " bg-[#121212] border border-white/10"}>
                 <option value="">Select Gender</option>
                 <option value="male">Male</option>
                 <option value="female">Female</option>

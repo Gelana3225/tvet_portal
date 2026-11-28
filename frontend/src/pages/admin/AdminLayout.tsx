@@ -43,7 +43,7 @@ const AdminLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#060b26] text-slate-200 flex flex-row font-sans selection:bg-[#0075ff] selection:text-white">
+    <div className="min-h-screen bg-[#000000] text-slate-200 flex flex-row font-sans selection:bg-[#0075ff] selection:text-white">
       {/* =========================================================================
           LEFT SIDEBAR (Vision UI Style)
       ========================================================================= */}

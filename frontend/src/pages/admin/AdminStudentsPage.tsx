@@ -110,7 +110,7 @@ const AdminStudentsPage: React.FC = () => {
           <select
             value={departmentFilter}
             onChange={(e) => setDepartmentFilter(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl text-xs bg-[#0f1735] border border-white/10 text-white focus:outline-none"
+            className="w-full px-3 py-2.5 rounded-xl text-xs bg-[#121212] border border-white/10 text-white focus:outline-none"
           >
             <option value="all">All Departments</option>
             {departments.map((d) => (

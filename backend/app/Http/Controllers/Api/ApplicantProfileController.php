@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreApplicantProfileRequest;
 use App\Http\Requests\UpdateApplicantProfileRequest;
 use App\Models\ApplicantProfile;
+use App\Services\SafeImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -209,13 +210,21 @@ class ApplicantProfileController extends Controller
     }
 
     /**
-     * Handle photo upload
+     * Handle photo upload safely by validating binary pixels and stripping EXIF/metadata via GD.
      */
     private function handlePhotoUpload($file, $userId): string
     {
-        $filename = 'applicant_' . $userId . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $path = $file->storeAs('applicant_photos', $filename, 'public');
-        return $path;
+        $baseFilename = 'applicant_' . $userId . '_' . time();
+        $result = app(SafeImageService::class)->sanitizeAndStore(
+            $file,
+            'applicant_photos',
+            $baseFilename,
+            200,
+            200,
+            'photo'
+        );
+
+        return $result['path'];
     }
 
     /**

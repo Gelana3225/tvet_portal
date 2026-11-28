@@ -34,7 +34,7 @@ const VerifyEmailPage: React.FC = () => {
   }, [searchParams]);
 
   return (
-    <div className="min-h-screen bg-[#060b26] text-slate-200 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#000000] text-slate-200 flex items-center justify-center p-4">
       <div className="max-w-md w-full vision-card rounded-3xl p-8 border border-white/10 text-center space-y-5">
         <div className="flex justify-center">
           <CollegeLogo size={48} />

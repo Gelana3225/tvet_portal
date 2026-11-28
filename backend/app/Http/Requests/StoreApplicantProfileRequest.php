@@ -42,7 +42,7 @@ class StoreApplicantProfileRequest extends FormRequest
             'health_status' => ['nullable', 'string', 'max:100'],
             
             // Photo upload
-            'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png', 'max:2048'], // 2MB max
+            'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png', 'max:2048', 'dimensions:min_width=200,min_height=200'], // 2MB max
             
             // Contact information (nullable during draft stage; validated prior to final submission)
             'phone' => ['nullable', 'string', 'regex:/^(\+251|0)[79]\d{8}$/'], // Ethiopian phone format

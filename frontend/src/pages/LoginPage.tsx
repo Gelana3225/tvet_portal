@@ -59,10 +59,7 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#060b26] text-slate-200 font-sans relative flex flex-col justify-between selection:bg-[#0075ff] selection:text-white overflow-x-hidden">
-      {/* Background Ambient Lights */}
-      <div className="absolute top-0 left-1/3 w-[500px] h-[500px] bg-[#0075ff]/15 rounded-full blur-[140px] pointer-events-none"></div>
-      <div className="absolute bottom-10 right-10 w-[500px] h-[500px] bg-[#7551ff]/15 rounded-full blur-[140px] pointer-events-none"></div>
+    <div className="min-h-screen bg-[#000000] text-slate-200 font-sans relative flex flex-col justify-between selection:bg-[#0075ff] selection:text-white overflow-x-hidden">
 
       {/* =========================================================================
           TOP NAVIGATION BAR
@@ -208,7 +205,7 @@ const LoginPage: React.FC = () => {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded bg-[#0f1535] border-white/20 text-[#0075ff] focus:ring-0 focus:ring-offset-0"
+                  className="rounded bg-[#121212] border-white/20 text-[#0075ff] focus:ring-0 focus:ring-offset-0"
                 />
                 <span className="text-slate-300">Remember this device</span>
               </label>

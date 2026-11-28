@@ -451,7 +451,7 @@ const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ profilePhon
                 type="checkbox"
                 checked={revokeOthersOnPassword}
                 onChange={(e) => setRevokeOthersOnPassword(e.target.checked)}
-                className="rounded border-white/20 bg-[#0f1535] text-[#0075ff]"
+                className="rounded border-white/20 bg-[#121212] text-[#0075ff]"
               />
               <span>Sign out all other active devices</span>
             </label>

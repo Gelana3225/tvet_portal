@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { applicationApi } from '../services/api';
 import DocumentPreviewModal from '../components/DocumentPreviewModal';
+import { validatePassportPhotoFile } from '../utils/passportPhotoValidator';
 
 const statusConfig: Record<string, { label: string; color: string; bg: string; border: string }> = {
   draft:               { label: 'Draft',              color: 'text-slate-300',   bg: 'bg-slate-500/20',   border: 'border-slate-500/30' },
@@ -82,10 +83,13 @@ const ApplicationDetailPage: React.FC = () => {
     }
 
     // 2. Client-Side Format Validation
-    const validExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+    const validExtensions = documentType === 'photo' ? ['jpg', 'jpeg', 'png'] : ['pdf', 'jpg', 'jpeg', 'png'];
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (!ext || !validExtensions.includes(ext)) {
-      const errorMsg = `File "${file.name}" has an unsupported format. Only PDF, JPG, and PNG files are accepted.`;
+      const errorMsg =
+        documentType === 'photo'
+          ? `File "${file.name}" has an unsupported format. Passport photos must be JPG or PNG.`
+          : `File "${file.name}" has an unsupported format. Only PDF, JPG, and PNG files are accepted.`;
       setDocErrors(prev => ({ ...prev, [documentType]: errorMsg }));
       setError(errorMsg);
       e.target.value = '';
@@ -94,6 +98,16 @@ const ApplicationDetailPage: React.FC = () => {
 
     setUploading(true);
     try {
+      if (documentType === 'photo') {
+        const photoCheck = await validatePassportPhotoFile(file);
+        if (!photoCheck.valid) {
+          const msg = photoCheck.errors.join(' ');
+          setDocErrors(prev => ({ ...prev, [documentType]: msg }));
+          setError(msg);
+          return;
+        }
+      }
+
       await applicationApi.uploadDocument(parseInt(id!), documentType, file);
       setSuccess(`"${docLabels[documentType] || documentType}" uploaded successfully!`);
       // Clear error for this doc

@@ -913,7 +913,7 @@ export const StudentIDCardModal: React.FC<StudentIDCardModalProps> = ({
   };
 
   const cardContent = (
-    <div className={`relative z-10 w-full max-w-2xl vision-card rounded-3xl p-6 border border-white/20 shadow-2xl bg-[#0f1735] space-y-5 ${inline ? 'mx-auto my-0' : 'my-8'}`}>
+    <div className={`relative z-10 w-full max-w-2xl vision-card rounded-3xl p-6 border border-white/20 shadow-2xl bg-[#0a0a0a] space-y-5 ${inline ? 'mx-auto my-0' : 'my-8'}`}>
       {/* Modal Top Bar */}
       <div className="flex items-center justify-between pb-4 border-b border-white/10 no-print">
         <div className="flex items-center space-x-2.5">

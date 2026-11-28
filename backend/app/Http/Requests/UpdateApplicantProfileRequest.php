@@ -42,7 +42,7 @@ class UpdateApplicantProfileRequest extends FormRequest
             'health_status' => ['nullable', 'string', 'max:100'],
             
             // Photo upload
-            'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png', 'max:2048'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png', 'max:2048', 'dimensions:min_width=200,min_height=200'],
             
             // Contact information
             'phone' => ['sometimes', 'nullable', 'string', 'regex:/^(\+251|0)[79]\d{8}$/'],

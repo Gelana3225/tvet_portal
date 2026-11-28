@@ -37,12 +37,12 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   const sizeFormatted = doc.file_size ? `${(doc.file_size / 1024).toFixed(1)} KB` : '';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in">
       {/* Click outside to close */}
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Modal Card */}
-      <div className="relative z-10 w-full max-w-4xl max-h-[92vh] flex flex-col vision-card rounded-3xl border border-white/15 shadow-2xl overflow-hidden bg-[#0d1430]">
+      <div className="relative z-10 w-full max-w-4xl max-h-[92vh] flex flex-col vision-card rounded-3xl border border-white/15 shadow-2xl overflow-hidden bg-[#0a0a0a]">
         {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-white/10 bg-white/[0.02]">
           <div className="flex items-center space-x-3 overflow-hidden">

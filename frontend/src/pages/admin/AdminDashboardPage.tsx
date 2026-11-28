@@ -568,7 +568,7 @@ const AdminDashboardPage: React.FC = () => {
             </div>
 
             {/* Department Bars Container (Separated track prevents top number overflow) */}
-            <div className="w-full h-40 bg-slate-50 dark:bg-[#0b1437]/80 rounded-2xl p-4 border border-slate-200 dark:border-white/5 flex items-stretch justify-between gap-2">
+            <div className="w-full h-40 bg-slate-50 dark:bg-[#0a0a0a] rounded-2xl p-4 border border-slate-200 dark:border-white/5 flex items-stretch justify-between gap-2">
               {departments.length > 0 ? (
                 departments.map((dept: any) => {
                   const maxDeptCount = Math.max(...departments.map((d: any) => d.applications_count), 2);
@@ -661,7 +661,7 @@ const AdminDashboardPage: React.FC = () => {
           </div>
           <Link
             to="/admin/applications"
-            className="inline-flex items-center px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1a1f37] hover:bg-[#0075ff] text-slate-800 dark:text-white hover:text-white text-xs font-semibold border border-slate-300 dark:border-white/10 transition shadow-sm"
+            className="inline-flex items-center px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#141414] hover:bg-[#0075ff] text-slate-800 dark:text-white hover:text-white text-xs font-semibold border border-slate-300 dark:border-white/10 transition shadow-sm"
           >
             <span>View All Applications</span>
             <span className="ml-1.5">→</span>

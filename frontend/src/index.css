@@ -3,12 +3,8 @@
 
 @layer base {
   body {
-    background-color: #060b26;
-    background-image: 
-      radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.35) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, rgba(88, 28, 135, 0.25) 0px, transparent 50%),
-      radial-gradient(at 50% 100%, rgba(14, 116, 144, 0.2) 0px, transparent 50%),
-      linear-gradient(159.02deg, #0f123b 14.25%, #090d2e 56.45%, #020515 86.14%);
+    background-color: #000000;
+    background-image: none;
     background-attachment: fixed;
     color: #e2e8f0;
     font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -19,35 +15,45 @@
 }
 
 /* =========================================================================
-   DARK THEME (Default Cosmic Vision UI)
+   DARK THEME (True Black OLED UI)
    ========================================================================= */
 .vision-card {
-  background: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.65) 76.65%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.35);
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   transition: all 0.25s ease-in-out;
 }
 
 .vision-card-glow {
-  background: linear-gradient(127.09deg, rgba(16, 26, 76, 0.85) 19.41%, rgba(10, 14, 35, 0.75) 76.65%);
+  background: #0f0f0f;
   border: 1px solid rgba(0, 117, 255, 0.25);
-  box-shadow: 0 10px 30px rgba(0, 117, 255, 0.15);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(20px);
   transition: all 0.25s ease-in-out;
 }
 
 .vision-input {
-  background: rgba(15, 23, 64, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #ffffff;
   transition: all 0.2s ease-in-out;
 }
+
 .vision-input:focus {
   border-color: #0075ff;
   box-shadow: 0 0 12px rgba(0, 117, 255, 0.4);
   outline: none;
+}
+
+.vision-input:-webkit-autofill,
+.vision-input:-webkit-autofill:hover,
+.vision-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #121212 inset;
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 /* =========================================================================
@@ -56,7 +62,7 @@
 html.light body,
 body.light {
   background-color: #f4f7fe !important;
-  background-image: 
+  background-image:
     radial-gradient(at 0% 0%, rgba(219, 234, 254, 0.75) 0px, transparent 55%),
     radial-gradient(at 100% 0%, rgba(243, 232, 255, 0.6) 0px, transparent 50%),
     radial-gradient(at 50% 100%, rgba(224, 242, 254, 0.5) 0px, transparent 50%),
@@ -83,6 +89,7 @@ html.light .vision-input {
   border: 1px solid #cbd5e1 !important;
   color: #0f172a !important;
 }
+
 html.light .vision-input:focus {
   border-color: #0075ff !important;
   box-shadow: 0 0 10px rgba(0, 117, 255, 0.22) !important;
@@ -100,11 +107,24 @@ html.light select option {
   color: #0f172a !important;
 }
 
+html.light .vision-input:-webkit-autofill,
+html.light .vision-input:-webkit-autofill:hover,
+html.light .vision-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+}
+
 /* Color & Container Overrides for Light Mode */
+html.light .bg-\[\#000000\],
 html.light .bg-\[\#060b26\] {
   background-color: #f4f7fe !important;
 }
 
+html.light .bg-\[\#0a0a0a\],
+html.light .bg-\[\#0f0f0f\],
+html.light .bg-\[\#121212\],
+html.light .bg-\[\#141414\],
 html.light .bg-\[\#0b1437\],
 html.light .bg-\[\#0f1735\],
 html.light .bg-\[\#1a1f37\] {
@@ -126,6 +146,7 @@ html.light button[class*="bg-emerald-"],
 html.light a[class*="bg-emerald-"] {
   color: #ffffff !important;
 }
+
 html.light .force-white *,
 html.light .btn-solid *,
 html.light button[class*="bg-[#0075ff]"] *,
@@ -177,8 +198,9 @@ html.dark .btn-save-changes:hover {
 
 /* Light mode track for SVG circular and arc gauges */
 .svg-gauge-track {
-  stroke: #1e293b;
+  stroke: #1a1a1a;
 }
+
 html.light .svg-gauge-track {
   stroke: #e2e8f0 !important;
 }
@@ -401,23 +423,28 @@ html.light .institutional-sidebar .sidebar-signout-border {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: #060b26;
+  background: #000000;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #262626;
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #404040;
 }
 
 html.light ::-webkit-scrollbar-track {
   background: #f1f5f9 !important;
 }
+
 html.light ::-webkit-scrollbar-thumb {
   background: #cbd5e1 !important;
 }
+
 html.light ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8 !important;
 }

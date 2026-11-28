@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { applicationApi, referenceApi } from '../services/api';
 
-const selectCls = "w-full px-4 py-3 rounded-xl text-sm font-medium bg-[#0f1735] border border-white/10 text-white focus:border-[#0075ff] focus:outline-none focus:ring-0 disabled:opacity-50 disabled:cursor-not-allowed";
+const selectCls = "w-full px-4 py-3 rounded-xl text-sm font-medium bg-[#121212] border border-white/10 text-white focus:border-[#0075ff] focus:outline-none focus:ring-0 disabled:opacity-50 disabled:cursor-not-allowed";
 const inputCls = "w-full px-4 py-3 vision-input rounded-xl text-sm placeholder:text-slate-500 font-medium";
 const labelCls = "block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5";
 
@@ -204,7 +204,7 @@ const NewApplicationPage: React.FC = () => {
               name="has_disability"
               checked={formData.has_disability}
               onChange={handleChange}
-              className="w-4 h-4 rounded bg-[#0f1735] border-white/20 text-[#0075ff]"
+              className="w-4 h-4 rounded bg-[#121212] border-white/20 text-[#0075ff]"
             />
             <span className="text-sm text-slate-300">I have a disability that requires accommodation</span>
           </label>

@@ -1,4 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  preloadPassportValidator,
+  validatePassportCanvas,
+  type PassportValidationResult,
+} from '../utils/passportPhotoValidator';
 
 interface ProfilePictureManagerProps {
   currentPhotoUrl?: string | null;
@@ -164,6 +169,15 @@ export const ProfilePictureManager: React.FC<ProfilePictureManagerProps> = ({
 
   const [localError, setLocalError] = useState('');
   const [processing, setProcessing] = useState(false);
+  const [validating, setValidating] = useState(false);
+  const [validationResult, setValidationResult] = useState<PassportValidationResult | null>(null);
+  const validationSeqRef = useRef(0);
+
+  useEffect(() => {
+    if (!locked) {
+      preloadPassportValidator();
+    }
+  }, [locked]);
 
   useEffect(() => {
     return () => {
@@ -172,6 +186,7 @@ export const ProfilePictureManager: React.FC<ProfilePictureManagerProps> = ({
   }, [previewSrc]);
 
   const clearSelection = () => {
+    validationSeqRef.current++;
     if (previewSrc) URL.revokeObjectURL(previewSrc);
     setSelectedFile(null);
     setPreviewSrc(null);
@@ -179,6 +194,8 @@ export const ProfilePictureManager: React.FC<ProfilePictureManagerProps> = ({
     setZoom(1);
     setOffset({ x: 0, y: 0 });
     setLocalError('');
+    setValidating(false);
+    setValidationResult(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -279,7 +296,7 @@ export const ProfilePictureManager: React.FC<ProfilePictureManagerProps> = ({
     setOffset((prev) => clampOffset(prev.x, prev.y, naturalSize.w * nextScale, naturalSize.h * nextScale));
   };
 
-  const exportCroppedFile = (): Promise<File> => {
+  const renderCroppedCanvas = useCallback((): Promise<HTMLCanvasElement> => {
     return new Promise((resolve, reject) => {
       if (!previewSrc || !selectedFile) {
         reject(new Error('No photo selected.'));
@@ -295,7 +312,7 @@ export const ProfilePictureManager: React.FC<ProfilePictureManagerProps> = ({
         canvas.height = outH;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          resolve(selectedFile);
+          reject(new Error('Browser canvas is unavailable.'));
           return;
         }
 
@@ -310,34 +327,77 @@ export const ProfilePictureManager: React.FC<ProfilePictureManagerProps> = ({
         const drawY = (outH - drawH) / 2 + offset.y * ratio;
 
         ctx.drawImage(img, drawX, drawY, drawW, drawH);
-
-        canvas.toBlob(
-          (blob) => {
-            if (!blob) {
-              resolve(selectedFile);
-              return;
-            }
-            const baseName = selectedFile.name.replace(/\.[^.]+$/, '');
-            const croppedFile = new File([blob], `${baseName}_passport.jpg`, {
-              type: 'image/jpeg',
-            });
-            resolve(croppedFile);
-          },
-          'image/jpeg',
-          0.92
-        );
+        resolve(canvas);
       };
       img.onerror = () => reject(new Error('Failed to process selected photo.'));
       img.src = previewSrc;
     });
+  }, [offset.x, offset.y, previewSrc, renderedH, renderedW, selectedFile]);
+
+  const canvasToJpegFile = (canvas: HTMLCanvasElement, sourceFile: File): Promise<File> => {
+    return new Promise((resolve) => {
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(sourceFile);
+            return;
+          }
+          const baseName = sourceFile.name.replace(/\.[^.]+$/, '');
+          resolve(
+            new File([blob], `${baseName}_passport.jpg`, {
+              type: 'image/jpeg',
+            })
+          );
+        },
+        'image/jpeg',
+        0.92
+      );
+    });
   };
 
+  useEffect(() => {
+    if (!previewSrc || !selectedFile || naturalSize.w === 0 || dragging) return;
+
+    const seq = ++validationSeqRef.current;
+    setValidating(true);
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const canvas = await renderCroppedCanvas();
+        const result = await validatePassportCanvas(canvas);
+        if (validationSeqRef.current !== seq) return;
+        setValidationResult(result);
+        setLocalError(result.valid ? '' : result.primaryError);
+      } catch (err: any) {
+        if (validationSeqRef.current !== seq) return;
+        setValidationResult(null);
+        setLocalError(err?.message || 'Unable to run passport photo validation in this browser.');
+      } finally {
+        if (validationSeqRef.current === seq) {
+          setValidating(false);
+        }
+      }
+    }, 220);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [dragging, naturalSize.w, previewSrc, renderCroppedCanvas, selectedFile]);
+
   const handleConfirmUpload = async () => {
-    if (!selectedFile || locked || uploading || processing) return;
+    if (!selectedFile || locked || uploading || processing || validating) return;
     setLocalError('');
     setProcessing(true);
     try {
-      const fileToUpload = await exportCroppedFile();
+      const canvas = await renderCroppedCanvas();
+      const validation = await validatePassportCanvas(canvas);
+      setValidationResult(validation);
+      if (!validation.valid) {
+        setLocalError(validation.primaryError);
+        return;
+      }
+
+      const fileToUpload = await canvasToJpegFile(canvas, selectedFile);
       await onUpload(fileToUpload);
       clearSelection();
     } catch (err: any) {
@@ -353,7 +413,7 @@ export const ProfilePictureManager: React.FC<ProfilePictureManagerProps> = ({
   const isBusy = uploading || processing;
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0b1437]/70 overflow-hidden shadow-sm">
+    <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0a0a0a] overflow-hidden shadow-sm">
       {/* Blue Section Header Bar matching reference */}
       <div className="bg-gradient-to-r from-[#0075ff] to-[#0284c7] px-4 py-2.5 flex items-center justify-between text-white force-white">
         <div className="flex items-center space-x-2">
@@ -496,6 +556,43 @@ export const ProfilePictureManager: React.FC<ProfilePictureManagerProps> = ({
                     <span>Zoom in slightly to adjust position</span>
                   )}
                 </div>
+
+                {/* Live MediaPipe Passport Validation Checklist */}
+                <div className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-black/40 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] font-bold">
+                    <span className="text-slate-700 dark:text-slate-200">
+                      Passport Photo AI Check
+                    </span>
+                    {validating ? (
+                      <span className="inline-flex items-center space-x-1 text-[#0075ff]">
+                        <span className="w-2.5 h-2.5 border-2 border-[#0075ff] border-t-transparent rounded-full animate-spin" />
+                        <span>Checking...</span>
+                      </span>
+                    ) : validationResult?.valid ? (
+                      <span className="text-emerald-600 dark:text-emerald-400">All Checks Passed</span>
+                    ) : validationResult ? (
+                      <span className="text-rose-600 dark:text-rose-400">Needs Correction</span>
+                    ) : null}
+                  </div>
+                  {validationResult && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[10px]">
+                      {validationResult.checks.map((item) => (
+                        <div
+                          key={item.key}
+                          className={`flex items-center space-x-1.5 px-2 py-1 rounded-lg ${
+                            item.passed
+                              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 font-semibold'
+                          }`}
+                          title={item.detail}
+                        >
+                          <span className="font-black shrink-0">{item.passed ? '✓' : '✕'}</span>
+                          <span className="truncate">{item.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </>
           ) : (
@@ -587,10 +684,21 @@ export const ProfilePictureManager: React.FC<ProfilePictureManagerProps> = ({
           <button
             type="button"
             onClick={handleConfirmUpload}
-            disabled={locked || !selectedFile || isBusy}
+            disabled={
+              locked ||
+              !selectedFile ||
+              isBusy ||
+              validating ||
+              (validationResult !== null && !validationResult.valid)
+            }
             className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-600/40 disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center justify-center space-x-1.5 transition shrink-0 force-white"
           >
-            {isBusy ? (
+            {validating ? (
+              <>
+                <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span>Validating...</span>
+              </>
+            ) : isBusy ? (
               <>
                 <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 <span>Uploading...</span>

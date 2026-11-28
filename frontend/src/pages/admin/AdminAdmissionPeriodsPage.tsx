@@ -338,7 +338,7 @@ const AdminAdmissionPeriodsPage: React.FC = () => {
                 <select
                   value={formData.status}
                   onChange={e => setFormData({ ...formData, status: e.target.value as 'draft' | 'open' | 'closed' })}
-                  className="w-full px-4 py-3 rounded-xl text-sm font-medium bg-[#0f1735] border border-white/10 text-white focus:border-[#0075ff] focus:outline-none"
+                  className="w-full px-4 py-3 rounded-xl text-sm font-medium bg-[#121212] border border-white/10 text-white focus:border-[#0075ff] focus:outline-none"
                 >
                   <option value="draft">Draft (Hidden from applicants)</option>
                   <option value="open">Open (Publicly accepts applications)</option>

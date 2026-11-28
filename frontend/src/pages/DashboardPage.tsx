@@ -42,14 +42,13 @@ const DashboardPage: React.FC = () => {
   const isStaff = user?.role === 'admin' || user?.role === 'registrar';
 
   return (
-    <div className="min-h-screen bg-[#060b26] text-slate-200 flex flex-row font-sans selection:bg-[#0075ff] selection:text-white">
+    <div className="min-h-screen bg-[#000000] text-slate-200 flex flex-row font-sans selection:bg-[#0075ff] selection:text-white">
       {/* =========================================================================
           LEFT SIDEBAR (Vision UI Dark Glass Sidebar)
       ========================================================================= */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-60 lg:w-64 p-3 transition-transform duration-300 ease-in-out ${
-          mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 w-60 lg:w-64 p-3 transition-transform duration-300 ease-in-out ${mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          }`}
       >
         <div className="h-full institutional-sidebar rounded-2xl p-4 flex flex-col justify-between overflow-y-auto">
           {/* Top Brand & Logo */}
@@ -73,9 +72,8 @@ const DashboardPage: React.FC = () => {
               <Link
                 to="/dashboard"
                 onClick={() => setMobileSidebarOpen(false)}
-                className={`w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                  isActive('/dashboard') ? 'sidebar-link-active' : 'sidebar-link-inactive'
-                }`}
+                className={`w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${isActive('/dashboard') ? 'sidebar-link-active' : 'sidebar-link-inactive'
+                  }`}
               >
                 <div
                   className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition sidebar-icon-box"
@@ -90,9 +88,8 @@ const DashboardPage: React.FC = () => {
               <Link
                 to="/dashboard/application"
                 onClick={() => setMobileSidebarOpen(false)}
-                className={`w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                  isActive('/dashboard/application') ? 'sidebar-link-active' : 'sidebar-link-inactive'
-                }`}
+                className={`w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${isActive('/dashboard/application') ? 'sidebar-link-active' : 'sidebar-link-inactive'
+                  }`}
               >
                 <div
                   className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition sidebar-icon-box"
@@ -107,9 +104,8 @@ const DashboardPage: React.FC = () => {
               <Link
                 to="/dashboard/profile"
                 onClick={() => setMobileSidebarOpen(false)}
-                className={`w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                  isActive('/dashboard/profile') ? 'sidebar-link-active' : 'sidebar-link-inactive'
-                }`}
+                className={`w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${isActive('/dashboard/profile') ? 'sidebar-link-active' : 'sidebar-link-inactive'
+                  }`}
               >
                 <div
                   className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition sidebar-icon-box"
@@ -184,7 +180,7 @@ const DashboardPage: React.FC = () => {
             {/* Mobile Sidebar Hamburger Toggle */}
             <button
               onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-              className="lg:hidden p-2 rounded-xl bg-[#1a1f37] border border-white/10 text-slate-300 hover:text-white"
+              className="lg:hidden p-2 rounded-xl bg-[#141414] border border-white/10 text-slate-300 hover:text-white"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -240,7 +236,7 @@ const DashboardPage: React.FC = () => {
             {/* Quick Logout Button */}
             <button
               onClick={handleLogout}
-              className="p-2 rounded-xl bg-[#1a1f37] hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-white/10 transition"
+              className="p-2 rounded-xl bg-[#141414] hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-white/10 transition"
               title="Sign Out"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

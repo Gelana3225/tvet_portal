@@ -76,10 +76,7 @@ const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#060b26] text-slate-200 font-sans relative flex flex-col justify-between selection:bg-[#0075ff] selection:text-white overflow-x-hidden">
-      {/* Background Cosmic Ambient Lights */}
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-[#0075ff]/20 rounded-full blur-[140px] pointer-events-none"></div>
-      <div className="absolute bottom-10 left-10 w-[500px] h-[500px] bg-[#7551ff]/20 rounded-full blur-[140px] pointer-events-none"></div>
+    <div className="min-h-screen bg-[#000000] text-slate-200 font-sans relative flex flex-col justify-between selection:bg-[#0075ff] selection:text-white overflow-x-hidden">
 
       {/* Top Floating Header */}
       <header className="w-full max-w-7xl mx-auto p-4 sm:p-6 flex items-center justify-between relative z-20">
@@ -229,7 +226,7 @@ const RegisterPage: React.FC = () => {
                   type="checkbox"
                   checked={agreeTerms}
                   onChange={(e) => setAgreeTerms(e.target.checked)}
-                  className="mt-0.5 rounded bg-[#0f1535] border-white/20 text-[#0075ff] focus:ring-0"
+                  className="mt-0.5 rounded bg-[#121212] border-white/20 text-[#0075ff] focus:ring-0"
                 />
                 <span className="text-slate-400 text-[11px] leading-relaxed">
                   I certify that all information provided for registration will be authentic and subject to registrar verification.

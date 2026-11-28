@@ -763,7 +763,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.first_name}
                     onChange={(e) => setProfileData({ ...profileData, first_name: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -776,7 +776,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.father_name}
                     onChange={(e) => setProfileData({ ...profileData, father_name: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -789,7 +789,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.grandfather_name}
                     onChange={(e) => setProfileData({ ...profileData, grandfather_name: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -805,7 +805,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.date_of_birth}
                     onChange={(e) => setProfileData({ ...profileData, date_of_birth: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -817,7 +817,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.gender}
                     onChange={(e) => setProfileData({ ...profileData, gender: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   >
                     <option value="male">Male</option>
                     <option value="female">Female</option>
@@ -833,7 +833,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.mother_tongue}
                     onChange={(e) => setProfileData({ ...profileData, mother_tongue: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -849,7 +849,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.national_id_number}
                     onChange={(e) => setProfileData({ ...profileData, national_id_number: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -862,7 +862,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.place_of_birth}
                     onChange={(e) => setProfileData({ ...profileData, place_of_birth: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -874,7 +874,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.marital_status}
                     onChange={(e) => setProfileData({ ...profileData, marital_status: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   >
                     <option value="Single">Single</option>
                     <option value="Married">Married</option>
@@ -902,7 +902,7 @@ const StudentApplicationPortal: React.FC = () => {
                     type="text"
                     disabled
                     value={profileData.nationality}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-100 dark:bg-[#0f1735]/60 border border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 cursor-not-allowed"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-100 dark:bg-[#121212]/60 border border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 cursor-not-allowed"
                   />
                 </div>
 
@@ -914,7 +914,7 @@ const StudentApplicationPortal: React.FC = () => {
                     type="text"
                     disabled
                     value="Ethiopia"
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-100 dark:bg-[#0f1735]/60 border border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 cursor-not-allowed"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-100 dark:bg-[#121212]/60 border border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -929,7 +929,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.region}
                     onChange={(e) => setProfileData({ ...profileData, region: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -942,7 +942,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.zone}
                     onChange={(e) => setProfileData({ ...profileData, zone: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -955,7 +955,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.woreda}
                     onChange={(e) => setProfileData({ ...profileData, woreda: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -970,7 +970,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.kebele}
                     onChange={(e) => setProfileData({ ...profileData, kebele: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -983,7 +983,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.house_number}
                     onChange={(e) => setProfileData({ ...profileData, house_number: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1042,7 +1042,7 @@ const StudentApplicationPortal: React.FC = () => {
                   disabled={isSubmitted}
                   value={appData.admission_period_id}
                   onChange={(e) => setAppData({ ...appData, admission_period_id: e.target.value })}
-                  className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                 >
                   {admissionPeriods.map((period: any) => (
                     <option key={period.id} value={period.id}>
@@ -1071,7 +1071,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={appData.department_id}
                     onChange={(e) => setAppData({ ...appData, department_id: e.target.value, occupation_id: '' })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   >
                     <option value="">Select Department</option>
                     {departments.map((dept: any) => (
@@ -1090,7 +1090,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted || !appData.department_id}
                     value={appData.occupation_id}
                     onChange={(e) => setAppData({ ...appData, occupation_id: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none disabled:opacity-50"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none disabled:opacity-50"
                   >
                     <option value="">Select Occupation / Trade</option>
                     {occupations.map((occ: any) => (
@@ -1109,7 +1109,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={appData.qualification_level_id}
                     onChange={(e) => setAppData({ ...appData, qualification_level_id: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   >
                     <option value="">Select TVET Level</option>
                     {qualificationLevels.map((lvl: any) => (
@@ -1183,7 +1183,7 @@ const StudentApplicationPortal: React.FC = () => {
                   placeholder="e.g. Robi Primary School"
                   value={appData.primary_school_name}
                   onChange={(e) => setAppData({ ...appData, primary_school_name: e.target.value })}
-                  className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
@@ -1198,7 +1198,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="YYYY (e.g. 2012)"
                     value={appData.primary_school_start_year}
                     onChange={(e) => setAppData({ ...appData, primary_school_start_year: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1212,7 +1212,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="YYYY (e.g. 2020)"
                     value={appData.primary_school_end_year}
                     onChange={(e) => setAppData({ ...appData, primary_school_end_year: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1226,7 +1226,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="e.g. Hawa Gelan"
                     value={appData.primary_school_woreda}
                     onChange={(e) => setAppData({ ...appData, primary_school_woreda: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1240,7 +1240,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="e.g. 01 / Robi"
                     value={appData.primary_school_kebele}
                     onChange={(e) => setAppData({ ...appData, primary_school_kebele: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1265,7 +1265,7 @@ const StudentApplicationPortal: React.FC = () => {
                   placeholder="e.g. Gelan Secondary School"
                   value={appData.secondary_school_name}
                   onChange={(e) => setAppData({ ...appData, secondary_school_name: e.target.value })}
-                  className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
@@ -1280,7 +1280,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="YYYY (e.g. 2020)"
                     value={appData.secondary_school_start_year}
                     onChange={(e) => setAppData({ ...appData, secondary_school_start_year: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1294,7 +1294,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="YYYY (e.g. 2022)"
                     value={appData.secondary_school_end_year}
                     onChange={(e) => setAppData({ ...appData, secondary_school_end_year: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1308,7 +1308,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="e.g. Hawa Gelan"
                     value={appData.secondary_school_woreda}
                     onChange={(e) => setAppData({ ...appData, secondary_school_woreda: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1322,7 +1322,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="e.g. 02 / Robi"
                     value={appData.secondary_school_kebele}
                     onChange={(e) => setAppData({ ...appData, secondary_school_kebele: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1348,7 +1348,7 @@ const StudentApplicationPortal: React.FC = () => {
                   placeholder="e.g. Hawa Gelan Preparatory School"
                   value={appData.preparatory_school_name}
                   onChange={(e) => setAppData({ ...appData, preparatory_school_name: e.target.value })}
-                  className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
@@ -1363,7 +1363,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="YYYY (e.g. 2022)"
                     value={appData.preparatory_school_start_year}
                     onChange={(e) => setAppData({ ...appData, preparatory_school_start_year: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1377,7 +1377,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="YYYY (e.g. 2024)"
                     value={appData.preparatory_school_end_year}
                     onChange={(e) => setAppData({ ...appData, preparatory_school_end_year: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1391,7 +1391,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="e.g. Hawa Gelan"
                     value={appData.preparatory_school_woreda}
                     onChange={(e) => setAppData({ ...appData, preparatory_school_woreda: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1405,7 +1405,7 @@ const StudentApplicationPortal: React.FC = () => {
                     placeholder="e.g. 03 / Robi"
                     value={appData.preparatory_school_kebele}
                     onChange={(e) => setAppData({ ...appData, preparatory_school_kebele: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1472,7 +1472,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.phone}
                     onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                   <span className="text-[10px] text-slate-400 mt-0.5 block">Format: Ethiopian mobile (09... or 07...)</span>
                 </div>
@@ -1485,7 +1485,7 @@ const StudentApplicationPortal: React.FC = () => {
                     type="email"
                     disabled
                     value={profileData.email}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-100 dark:bg-[#0f1735]/60 border border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 cursor-not-allowed"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-100 dark:bg-[#121212]/60 border border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -1510,7 +1510,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.emergency_contact_name}
                     onChange={(e) => setProfileData({ ...profileData, emergency_contact_name: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1522,7 +1522,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.emergency_contact_relationship}
                     onChange={(e) => setProfileData({ ...profileData, emergency_contact_relationship: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   >
                     <option value="Parent">Parent (Father / Mother)</option>
                     <option value="Guardian">Legal Guardian</option>
@@ -1541,7 +1541,7 @@ const StudentApplicationPortal: React.FC = () => {
                     disabled={isSubmitted}
                     value={profileData.emergency_contact_phone}
                     onChange={(e) => setProfileData({ ...profileData, emergency_contact_phone: e.target.value })}
-                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#0f1735] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                    className="w-full px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#121212] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1627,7 +1627,7 @@ const StudentApplicationPortal: React.FC = () => {
               ].map(({ type, label, req, doc }) => (
                 <div
                   key={type}
-                  className="p-3 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0f1735]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                  className="p-3 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#121212]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                 >
                   <div>
                     <div className="flex items-center space-x-2">
@@ -1717,7 +1717,7 @@ const StudentApplicationPortal: React.FC = () => {
             </div>
 
             {/* Complete Dossier Overview Box */}
-            <div className="p-3.5 sm:p-4 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0f1735]/40 space-y-3">
+            <div className="p-3.5 sm:p-4 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#121212]/40 space-y-3">
               <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 Dossier Overview Summary
               </h4>

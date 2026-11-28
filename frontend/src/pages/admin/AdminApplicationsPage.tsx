@@ -139,13 +139,13 @@ const AdminApplicationsPage: React.FC = () => {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full px-4 py-2.5 vision-input rounded-xl text-xs font-medium cursor-pointer"
             >
-              <option value="all" className="bg-[#0b1437]">All Statuses</option>
-              <option value="submitted" className="bg-[#0b1437]">Submitted (Needs Review)</option>
-              <option value="under_review" className="bg-[#0b1437]">Under Review</option>
-              <option value="approved" className="bg-[#0b1437]">Approved</option>
-              <option value="correction_required" className="bg-[#0b1437]">Correction Required</option>
-              <option value="rejected" className="bg-[#0b1437]">Rejected</option>
-              <option value="draft" className="bg-[#0b1437]">Draft (Not submitted)</option>
+              <option value="all" className="bg-[#121212]">All Statuses</option>
+              <option value="submitted" className="bg-[#121212]">Submitted (Needs Review)</option>
+              <option value="under_review" className="bg-[#121212]">Under Review</option>
+              <option value="approved" className="bg-[#121212]">Approved</option>
+              <option value="correction_required" className="bg-[#121212]">Correction Required</option>
+              <option value="rejected" className="bg-[#121212]">Rejected</option>
+              <option value="draft" className="bg-[#121212]">Draft (Not submitted)</option>
             </select>
           </div>
 
@@ -158,9 +158,9 @@ const AdminApplicationsPage: React.FC = () => {
               onChange={(e) => setDepartmentFilter(e.target.value)}
               className="w-full px-4 py-2.5 vision-input rounded-xl text-xs font-medium cursor-pointer"
             >
-              <option value="" className="bg-[#0b1437]">All Departments</option>
+              <option value="" className="bg-[#121212]">All Departments</option>
               {departments.map((d) => (
-                <option key={d.id} value={d.id} className="bg-[#0b1437]">
+                <option key={d.id} value={d.id} className="bg-[#121212]">
                   {d.name}
                 </option>
               ))}

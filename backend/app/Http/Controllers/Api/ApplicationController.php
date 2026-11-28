@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateApplicationRequest;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
 use App\Models\ApplicationStatusHistory;
+use App\Services\SafeImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -270,8 +271,27 @@ class ApplicationController extends Controller
 
         // Handle file upload
         $file = $request->file('file');
-        $storedFilename = 'app_' . $application->id . '_' . $request->document_type . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $path = $file->storeAs('application_documents', $storedFilename, 'public');
+        $baseFilename = 'app_' . $application->id . '_' . $request->document_type . '_' . time();
+
+        if ($isPhoto) {
+            $sanitized = app(SafeImageService::class)->sanitizeAndStore(
+                $file,
+                'application_documents',
+                $baseFilename,
+                200,
+                200,
+                'file'
+            );
+            $storedFilename = $baseFilename . '.' . $sanitized['extension'];
+            $path = $sanitized['path'];
+            $fileSize = $sanitized['size'];
+            $mimeType = $sanitized['mime_type'];
+        } else {
+            $storedFilename = $baseFilename . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('application_documents', $storedFilename, 'public');
+            $fileSize = $file->getSize();
+            $mimeType = $file->getMimeType();
+        }
 
         // Create document record
         $document = ApplicationDocument::create([
@@ -281,8 +301,8 @@ class ApplicationController extends Controller
             'original_filename' => $file->getClientOriginalName(),
             'file_name' => $file->getClientOriginalName(),
             'stored_filename' => $storedFilename,
-            'file_size' => $file->getSize(),
-            'mime_type' => $file->getMimeType(),
+            'file_size' => $fileSize,
+            'mime_type' => $mimeType,
             'uploaded_by' => $user->id,
             'notes' => $request->description,
             'description' => $request->description,
