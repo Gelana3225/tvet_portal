@@ -227,11 +227,10 @@ const AdminDashboardPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border shrink-0 ${
-                activeCycle
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
-              }`}>
+              <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border shrink-0 ${activeCycle
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+                }`}>
                 {activeCycle ? 'Live Intake' : 'Closed'}
               </span>
             </div>
@@ -524,9 +523,8 @@ const AdminDashboardPage: React.FC = () => {
                         </span>
                       )}
                       <div
-                        className={`w-3 h-3 rounded-full border-2 border-white shadow-sm transition-transform group-hover:scale-125 ${
-                          pt.apps > 0 ? 'bg-[#0075ff]' : 'bg-blue-400/70 dark:bg-blue-500/50'
-                        }`}
+                        className={`w-3 h-3 rounded-full border-2 border-white shadow-sm transition-transform group-hover:scale-125 ${pt.apps > 0 ? 'bg-[#0075ff]' : 'bg-blue-400/70 dark:bg-blue-500/50'
+                          }`}
                         title={`${pt.month}: ${pt.apps} applications (${pt.admitted} admitted)`}
                       />
                     </div>
@@ -584,11 +582,10 @@ const AdminDashboardPage: React.FC = () => {
                       <div className="flex-1 w-full flex items-end justify-center min-h-0">
                         <div
                           style={{ height: `${barHeightPercent}%` }}
-                          className={`w-full max-w-[28px] rounded-t-lg transition-all duration-500 shadow-sm ${
-                            dept.applications_count > 0
-                              ? 'bg-[#0075ff] group-hover:bg-[#00d8d6]'
-                              : 'bg-slate-300 dark:bg-white/10'
-                          }`}
+                          className={`w-full max-w-[28px] rounded-t-lg transition-all duration-500 shadow-sm ${dept.applications_count > 0
+                            ? 'bg-[#0075ff] group-hover:bg-[#00d8d6]'
+                            : 'bg-slate-300 dark:bg-white/10'
+                            }`}
                           title={`${dept.name}: ${dept.applications_count} applicants, ${dept.admitted_count} admitted`}
                         />
                       </div>

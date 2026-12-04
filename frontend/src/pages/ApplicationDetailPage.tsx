@@ -5,12 +5,12 @@ import DocumentPreviewModal from '../components/DocumentPreviewModal';
 import { validatePassportPhotoFile } from '../utils/passportPhotoValidator';
 
 const statusConfig: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  draft:               { label: 'Draft',              color: 'text-slate-300',   bg: 'bg-slate-500/20',   border: 'border-slate-500/30' },
-  submitted:           { label: 'Submitted',          color: 'text-blue-300',    bg: 'bg-blue-500/20',    border: 'border-blue-500/30' },
-  under_review:        { label: 'Under Review',       color: 'text-yellow-300',  bg: 'bg-yellow-500/20',  border: 'border-yellow-500/30' },
-  correction_required: { label: 'Correction Needed',  color: 'text-orange-300',  bg: 'bg-orange-500/20',  border: 'border-orange-500/30' },
-  approved:            { label: 'Approved',           color: 'text-emerald-300', bg: 'bg-emerald-500/20', border: 'border-emerald-500/30' },
-  rejected:            { label: 'Rejected',           color: 'text-rose-300',    bg: 'bg-rose-500/20',    border: 'border-rose-500/30' },
+  draft: { label: 'Draft', color: 'text-slate-300', bg: 'bg-slate-500/20', border: 'border-slate-500/30' },
+  submitted: { label: 'Submitted', color: 'text-blue-300', bg: 'bg-blue-500/20', border: 'border-blue-500/30' },
+  under_review: { label: 'Under Review', color: 'text-yellow-300', bg: 'bg-yellow-500/20', border: 'border-yellow-500/30' },
+  correction_required: { label: 'Correction Needed', color: 'text-orange-300', bg: 'bg-orange-500/20', border: 'border-orange-500/30' },
+  approved: { label: 'Approved', color: 'text-emerald-300', bg: 'bg-emerald-500/20', border: 'border-emerald-500/30' },
+  rejected: { label: 'Rejected', color: 'text-rose-300', bg: 'bg-rose-500/20', border: 'border-rose-500/30' },
 };
 
 const docTypes = ['transcript', 'certificate', 'id_card', 'photo'];
@@ -75,7 +75,7 @@ const ApplicationDetailPage: React.FC = () => {
     if (file.size > MAX_FILE_SIZE_BYTES) {
       const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
       const errorMsg = `File "${file.name}" is ${fileSizeMB} MB, which exceeds the maximum allowed limit of ${MAX_FILE_SIZE_LABEL}. Please compress or minimize your file and re-upload.`;
-      
+
       setDocErrors(prev => ({ ...prev, [documentType]: errorMsg }));
       setError(errorMsg);
       e.target.value = ''; // Reset input to let user select a new compressed file
